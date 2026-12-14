@@ -1,0 +1,214 @@
+name: Rust Android (reusable)
+
+# Cross-compiles native/maglev-core for every Android ABI and uploads one
+# artifact per ABI. Each artifact contains `<abi>/libmaglev_core.so`, so the
+# caller can merge them straight into jniLibs/.
+
+on:
+  workflow_call:
+    inputs:
+      abis:
+        description: Comma list of Android ABIs to build (arm64-v8a, armeabi-v7a, x86_64)
+        type: string
+        required: false
+        default: 'arm64-v8a,armeabi-v7a,x86_64'
+      ref:
+        description: What to check out (empty means the commit that triggered the caller's run)
+        type: string
+        required: false
+        default: ''
+      cache-so:
+        description: Reuse a library built from exactly these sources, and keep a new one for the next build
+        type: boolean
+        required: false
+        default: false
+      save-cache:
+        description: Write the Cargo build cache (the caller decides which runs may)
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan ABIs
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - name: Build matrix from the abis input
+        id: m
+        env:
+          ABIS: ${{ inputs.abis }}
+        run: |
+          node -e '
+          const map = { "arm64-v8a": "aarch64-linux-android", "armeabi-v7a": "armv7-linux-androideabi", "x86_64": "x86_64-linux-android" };
+          const abis = [...new Set(String(process.env.ABIS).split(",").map((s) => s.trim()).filter(Boolean))];
+          const bad = abis.filter((a) => !map[a]);
+          if (abis.length === 0 || bad.length) {
+            console.error("Bad abis input: " + JSON.stringify(process.env.ABIS) + " (unknown: " + bad.join(",") + ")");
+            process.exit(1);
+          }
+          const include = abis.map((abi) => ({ abi, target: map[abi] }));
+          console.log(JSON.stringify(include));
+          require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "matrix=" + JSON.stringify({ include }) + "\n");
+          '
+
+  build:
+    name: Build ${{ matrix.abi }}
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      # Most changes don't touch the Rust crate, so the library built for the same sources is reused: no toolchain,
+      # NDK or cargo. The key is a hash of everything the build reads: native/ (the crate, its vendored crates,
+      # Cargo.lock and rust-toolchain.toml) and this file (the Rust version, the NDK, the platform level, RUSTFLAGS).
+      # The size, librqbit and 16 KB alignment checks below run on a reused library exactly as on a new one.
+      - name: Restore the library built from these sources
+        id: so
+        if: inputs.cache-so
+        uses: actions/cache/restore@v6
+        with:
+          path: so-cache/libmaglev_core.so
+          key: rust-so-${{ matrix.target }}-${{ hashFiles('native/**', '.github/workflows/_rust-android.yml') }}
+
+      - name: Use the reused library
+        if: steps.so.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p native/maglev-core/target/${{ matrix.target }}/release
+          cp so-cache/libmaglev_core.so native/maglev-core/target/${{ matrix.target }}/release/libmaglev_core.so
+          echo "Reusing the library built from these sources (${{ steps.so.outputs.cache-matched-key }})"
+
+      - name: Setup Rust toolchain
+        if: steps.so.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@master
+        with:
+          # Keep in sync with native/maglev-core/rust-toolchain.toml.
+          toolchain: 1.100.0
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo build
+        if: steps.so.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/maglev-core
+          key: ${{ matrix.target }}
+          # The caller decides which runs write it (save-if is the action's input, Swatinem/rust-cache action.yml); a
+          # pull request's cache can't be read by anything else. With no entry for this Cargo.lock, rust-cache
+          # restores the newest one for the same target and toolchain.
+          save-if: ${{ inputs.save-cache }}
+
+      - name: Setup Android NDK
+        if: steps.so.outputs.cache-hit != 'true'
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: true
+
+      - name: Install cargo-ndk
+        if: steps.so.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
+      - name: Build release .so
+        if: steps.so.outputs.cache-hit != 'true'
+        working-directory: native/maglev-core
+        env:
+          # Android 15 requires 16 KB ELF page alignment.
+          RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384"
+        run: |
+          # Use the committed Cargo.lock when it is tracked (reproducible builds). The first run has none.
+          LOCKED=""
+          if git ls-files --error-unmatch Cargo.lock >/dev/null 2>&1; then LOCKED="--locked"; fi
+          echo "Cargo lock flags: ${LOCKED:-none}"
+          cargo ndk --target ${{ matrix.target }} --platform 24 build --release $LOCKED
+
+      - name: Upload Cargo.lock
+        # One upload per run: the lock is the same for every ABI, and artifact names must be unique.
+        if: matrix.abi == 'arm64-v8a'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cargo-lock
+          path: native/maglev-core/Cargo.lock
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Size and reality gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          SO="native/maglev-core/target/${{ matrix.target }}/release/libmaglev_core.so"
+          test -f "$SO" || { echo "FAIL: missing $SO"; exit 1; }
+          ls -l "$SO"
+          SIZE=$(stat -c %s "$SO")
+          if [ "$SIZE" -lt 3000000 ]; then
+            echo "FAIL: $SIZE bytes is below 3000000 (looks like a simulator stub)"
+            exit 1
+          fi
+          MATCHES=$(strings -a "$SO" | grep -oiE 'librqbit|dht' | wc -l || true)
+          echo "librqbit|dht matches: $MATCHES"
+          if [ "$MATCHES" -lt 5 ]; then
+            echo "FAIL: only $MATCHES librqbit|dht matches (need 5+)"
+            exit 1
+          fi
+
+      - name: Verify 16 KB LOAD alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          SO="native/maglev-core/target/${{ matrix.target }}/release/libmaglev_core.so"
+          # The NDK's readelf after a build; with a reused library no NDK was set up, and the runner's GNU readelf
+          # prints the same program headers for every ABI.
+          READELF="${ANDROID_NDK_HOME:-/nonexistent}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          [ -x "$READELF" ] || READELF=$(command -v readelf)
+          echo "Using $READELF"
+          ALIGNS=$("$READELF" -lW "$SO" | awk '$1 == "LOAD" { print $NF }')
+          echo "LOAD segment alignments: $ALIGNS"
+          test -n "$ALIGNS" || { echo "FAIL: no LOAD segments found"; exit 1; }
+          for a in $ALIGNS; do
+            if [ "$a" != "0x4000" ]; then
+              echo "FAIL: LOAD align $a is not 0x4000 (16 KB)"
+              exit 1
+            fi
+          done
+
+      - name: Keep the library for the next build of these sources
+        if: inputs.cache-so && steps.so.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p so-cache
+          cp native/maglev-core/target/${{ matrix.target }}/release/libmaglev_core.so so-cache/
+
+      # After the checks, so only a library that passed them is kept. A few MB per ABI, so every run may save; the key
+      # comes from the restore step, before the build added target/ under native/.
+      - name: Save the library
+        if: inputs.cache-so && steps.so.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: so-cache/libmaglev_core.so
+          key: ${{ steps.so.outputs.cache-primary-key }}
+
+      - name: Stage library
+        run: |
+          mkdir -p jniLibs-stage/${{ matrix.abi }}
+          cp native/maglev-core/target/${{ matrix.target }}/release/libmaglev_core.so \
+             jniLibs-stage/${{ matrix.abi }}/libmaglev_core.so
+
+      - name: Upload jniLibs artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: jniLibs-${{ matrix.abi }}
+          # Directory root is jniLibs-stage, so the artifact holds <abi>/libmaglev_core.so.
+          path: jniLibs-stage
+          if-no-files-found: error
+          retention-days: 7

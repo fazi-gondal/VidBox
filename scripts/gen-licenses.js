@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/**
+ * Writes the two bundled data files the About pages read, so nothing is hand-written or fetched:
+ *   constants/licenses.generated.ts      runtime dependencies (package.json) + pixelarticons + librqbit + LAME + adblock-rust and
+ *                                        the filter lists, with licences (texts of the LGPL ones in assets/licenses)
+ *   constants/releaseNotes.generated.ts  release-notes/<version>.md for every version
+ * Licences come from node_modules/<pkg>/package.json; librqbit's from native/maglev-core/vendor/librqbit/Cargo.toml.
+ * The engine module's Gradle dependencies are read from its build.gradle, yt-dlp and CPython are listed by hand. Rust crates:
+ * the ones maglev-core declares plus the TLS stack and the two MPL-2.0 crates adblock's css-validation brings in (versions
+ * from Cargo.lock, licences typed in CRATES); the rest of the tree is left out, and we do not guess its licences.
+ * Run: node scripts/gen-licenses.js   (node_modules must be installed)
+ */
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+function repoUrl(p) {
+  let u = typeof p.repository === 'string' ? p.repository : p.repository && p.repository.url;
+  if (!u) return p.homepage || '';
+  u = u.replace(/^git\+/, '').replace(/\.git$/, '').replace(/^git:\/\//, 'https://').replace(/^ssh:\/\/git@/, 'https://');
+  if (/^github:/.test(u)) u = 'https://github.com/' + u.slice(7);
+  if (!/^https:\/\//.test(u)) return p.homepage || '';
+  const dir = p.repository && p.repository.directory;
+  return dir && /github\.com/.test(u) ? `${u}/tree/HEAD/${dir}` : u;
+}
+
+const rows = [];
+const names = [...Object.keys(pkg.dependencies), 'pixelarticons'].filter((n) => n !== 'maglev-engine');
+for (const name of names) {
+  const f = path.join(root, 'node_modules', name, 'package.json');
+  if (!fs.existsSync(f)) throw new Error(`${name} is not installed; install dependencies first`);
+  const p = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const license = typeof p.license === 'string' ? p.license : p.license && p.license.type;
+  if (!license) throw new Error(`${name} has no license field`);
+  rows.push({ name, version: p.version, license, url: repoUrl(p) });
+}
+
+const toml = fs.readFileSync(path.join(root, 'native/maglev-core/vendor/librqbit/Cargo.toml'), 'utf8');
+const field = (k) => (toml.match(new RegExp(`^${k}\\s*=\\s*"([^"]+)"`, 'm')) || [])[1];
+if (!field('license')) throw new Error('librqbit license not found in vendored Cargo.toml');
+rows.push({ name: field('name'), version: field('version'), license: field('license'), url: field('repository') || '' });
+
+// The browser's filter engine and the lists the APK carries. adblock's version is the exact pin in maglev-core's
+// Cargo.toml; its licence is the one its crate declares (MPL-2.0, https://crates.io/crates/adblock). The lists'
+// licences: https://easylist.to/pages/licence.html and https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE.
+const core = fs.readFileSync(path.join(root, 'native/maglev-core/Cargo.toml'), 'utf8');
+const adblock = (core.match(/^adblock = \{ version = "=([^"]+)"/m) || [])[1];
+if (!adblock) throw new Error('adblock is not pinned in native/maglev-core/Cargo.toml');
+rows.push({ name: 'adblock-rust', version: adblock, license: 'MPL-2.0', url: 'https://github.com/brave/adblock-rust' });
+// adblock's `css-validation` feature compiles Servo's CSS parser and selector matcher into the library (MPL-2.0, as each
+// crate declares). Their versions are the ones native/maglev-core/Cargo.lock resolves.
+const coreLock = fs.readFileSync(path.join(root, 'native/maglev-core/Cargo.lock'), 'utf8');
+const locked = (crate) => {
+  // The lock is sorted, so when two versions of a crate are in the tree the last one is the newest.
+  const all = [...coreLock.matchAll(new RegExp(`\\[\\[package\\]\\]\\nname = "${crate}"\\nversion = "([^"]+)"`, 'g'))];
+  const v = all.length ? all[all.length - 1][1] : undefined;
+  if (!v) throw new Error(`${crate} is not in native/maglev-core/Cargo.lock`);
+  return v;
+};
+rows.push({ name: 'cssparser', version: locked('cssparser'), license: 'MPL-2.0', url: 'https://github.com/servo/rust-cssparser' });
+rows.push({ name: 'selectors', version: locked('selectors'), license: 'MPL-2.0', url: 'https://github.com/servo/stylo' });
+rows.push({ name: 'EasyList and EasyPrivacy', version: 'daily', license: 'GPL-3.0-or-later', url: 'https://easylist.to/' });
+rows.push({ name: "uBlock Origin's filter lists", version: 'daily', license: 'GPL-3.0', url: 'https://github.com/uBlockOrigin/uAssets' });
+// The redirect resources and scriptlets the APK carries (scripts/build-filter-resources.js, pinned in
+// scripts/filter-resources.lock.json): uBlock Origin's scriptlets and web accessible resources (GPL-3.0) and Brave's
+// adblock-resources (MPL-2.0).
+const resLock = JSON.parse(fs.readFileSync(path.join(root, 'scripts/filter-resources.lock.json'), 'utf8'));
+rows.push({ name: "uBlock Origin's scriptlets and redirect resources", version: resLock.ubo.tag, license: 'GPL-3.0', url: 'https://github.com/gorhill/uBlock' });
+rows.push({ name: 'adblock-resources (Brave)', version: resLock.brave.commit.slice(0, 7), license: 'MPL-2.0', url: 'https://github.com/brave/adblock-resources' });
+rows.push({ name: "HaGeZi's Multi Pro domain list", version: 'daily', license: 'GPL-3.0', url: 'https://github.com/hagezi/dns-blocklists' });
+rows.push({ name: 'StevenBlack hosts', version: 'daily', license: 'MIT', url: 'https://github.com/StevenBlack/hosts' });
+// LAME is compiled into the native library through the `mp3lame-sys` crate (pinned in native/maglev-core/Cargo.toml, which
+// carries LAME 4.0). LAME is LGPL-2.0-or-later and the crate that builds it declares LGPL-3.0, so both texts are kept in
+// assets/licenses (like pixelarticons') and the row links to that folder. The library is linked statically and its source
+// is public, which is what lets anyone relink it.
+rows.push({
+  name: 'LAME',
+  version: '4.0',
+  license: 'LGPL-2.0-or-later, via mp3lame-sys (LGPL-3.0)',
+  url: 'https://github.com/Kaos599/Maglev/tree/main/assets/licenses',
+});
+
+// Android libraries the engine module compiles in: read from its build.gradle so a new dependency cannot be forgotten.
+// Gradle files carry no licence field, so each group maps to what it publishes; a group with no entry stops the script.
+const GRADLE_LICENSES = [
+  [/^androidx\./, 'Apache-2.0', 'https://developer.android.com/jetpack/androidx'],
+  [/^org\.jetbrains\./, 'Apache-2.0', 'https://github.com/JetBrains/kotlin'],
+  [/^io\.github\.junkfood02\.youtubedl-android$/, 'GPL-3.0', 'https://github.com/JunkFood02/youtubedl-android'],
+];
+const gradle = fs.readFileSync(path.join(root, 'modules/maglev-engine/android/build.gradle'), 'utf8');
+const gradleVars = {};
+for (const m of gradle.matchAll(/^\s*def (\w+) = "([^"]+)"/gm)) gradleVars[m[1]] = m[2];
+const seenGradle = new Set();
+for (const m of gradle.matchAll(/^\s*implementation "([^":]+):([^":]+):([^"]+)"/gm)) {
+  const [, group, artifact] = m;
+  const version = m[3].replace(/\$(\w+)/g, (_, v) => gradleVars[v] || '');
+  const rule = GRADLE_LICENSES.find(([re]) => re.test(group));
+  if (!rule) throw new Error(`${group}:${artifact} has no licence rule in scripts/gen-licenses.js`);
+  // Modules of one family (androidx.media3:*) share a version and a licence, so they are one row.
+  const family = group.startsWith('androidx.media3') ? group : `${group}:${artifact}`;
+  if (seenGradle.has(family)) continue;
+  seenGradle.add(family);
+  rows.push({ name: family, version, license: rule[1], url: rule[2] });
+}
+// What the app downloads or unpacks at run time instead of compiling in. yt-dlp is fetched and updated by the app (The
+// Unlicense, https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE); the youtubedl-android library carries the CPython
+// 3.12 runtime that runs it (PSF-2.0, https://docs.python.org/3/license.html).
+rows.push({ name: 'yt-dlp', version: 'updated in the app', license: 'Unlicense', url: 'https://github.com/yt-dlp/yt-dlp' });
+rows.push({ name: 'CPython', version: '3.12', license: 'PSF-2.0', url: 'https://www.python.org/' });
+// Rust crates maglev-core declares itself, plus the TLS stack and root certificates reqwest and librqbit build on.
+// Versions come from Cargo.lock; licences are what each crate declares on crates.io, read when this list was written.
+const CRATES = {
+  tokio: 'MIT',
+  futures: 'MIT OR Apache-2.0',
+  jni: 'MIT OR Apache-2.0',
+  serde: 'MIT OR Apache-2.0',
+  serde_json: 'MIT OR Apache-2.0',
+  parking_lot: 'MIT OR Apache-2.0',
+  bytes: 'MIT',
+  tracing: 'MIT',
+  reqwest: 'MIT OR Apache-2.0',
+  libc: 'MIT OR Apache-2.0',
+  roxmltree: 'MIT OR Apache-2.0',
+  aes: 'MIT OR Apache-2.0',
+  cbc: 'MIT OR Apache-2.0',
+  'arc-swap': 'MIT OR Apache-2.0',
+  rustls: 'Apache-2.0 OR ISC OR MIT',
+  ring: 'Apache-2.0 AND ISC',
+  'webpki-roots': 'CDLA-Permissive-2.0',
+};
+for (const [crate, license] of Object.entries(CRATES)) {
+  rows.push({ name: crate, version: locked(crate), license, url: `https://crates.io/crates/${crate}` });
+}
+
+rows.sort((a, b) => a.name.localeCompare(b.name));
+const q = (s) => JSON.stringify(s);
+const lic =
+  `// generated by node scripts/gen-licenses.js; do not edit\n` +
+  `export interface LicenseRow {\n  name: string;\n  version: string;\n  license: string;\n  url: string;\n}\n\n` +
+  `export const LICENSES: readonly LicenseRow[] = [\n` +
+  rows.map((r) => `  { name: ${q(r.name)}, version: ${q(r.version)}, license: ${q(r.license)}, url: ${q(r.url)} },`).join('\n') +
+  `\n];\n`;
+fs.writeFileSync(path.join(root, 'constants/licenses.generated.ts'), lic);
+
+const dir = path.join(root, 'release-notes');
+const notes = fs.readdirSync(dir).filter((f) => /^\d+\.\d+(\.\d+)?\.md$/.test(f)).sort();
+const rn =
+  `// generated by node scripts/gen-licenses.js from release-notes/*.md; do not edit\n` +
+  `export const RELEASE_NOTES: Readonly<Record<string, string>> = {\n` +
+  notes.map((f) => `  ${q(f.replace(/\.md$/, ''))}: ${q(fs.readFileSync(path.join(dir, f), 'utf8').trim())},`).join('\n') +
+  `\n};\n`;
+fs.writeFileSync(path.join(root, 'constants/releaseNotes.generated.ts'), rn);
+console.log(`licenses: ${rows.length} rows, release notes: ${notes.length} versions`);

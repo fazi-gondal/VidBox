@@ -1,0 +1,62 @@
+Paste or share almost any link and Maglev downloads it: a video page, a file, a magnet link or a .torrent file, all in one list. It is a small Android app with a pixel-art look and no ads.
+
+<b>Torrents</b>
+<ul>
+<li>Open magnet links and .torrent files from a browser, a chat app, the clipboard or a share.</li>
+<li>See every file before you start, pick the ones you want and mark one to download first. Maglev shows how much space will be left.</li>
+<li>A queue sets how many run at once. Seeding stops at the ratio or time you choose.</li>
+<li>Downloads keep going with the screen off. If Android closes the app, Maglev comes back and carries on.</li>
+</ul>
+
+<b>Video sites</b>
+<ul>
+<li>Paste or share a YouTube, X, Instagram or other video link, pick a quality, and Maglev saves the video. Save just the sound as MP3, M4A or Opus if you prefer.</li>
+<li>Maglev keeps its video-site support up to date by itself (Settings > Updates > Video sites).</li>
+<li>A video behind a sign-in may not download. Maglev shows a "needs sign-in" message when that happens.</li>
+</ul>
+
+<b>File links</b>
+<ul>
+<li>Paste or share a link to a file and Maglev downloads it, with pause, resume and retry that survive a restart.</li>
+<li>Links that point at devices on your own network are stopped unless you allow them.</li>
+</ul>
+
+<b>A browser with an ad blocker</b>
+<ul>
+<li>Open a page inside Maglev. Ads and trackers are blocked before they load, on your phone, using nine built-in filter lists. Settings > Browser > Ads and pop-ups > Filter lists adds more, and lists for your language or country turn on by themselves.</li>
+<li>It also hides empty ad boxes, cookie notices, pop-up overlays and "open in app" banners, and removes tracking parameters from links.</li>
+<li>Blocking can be switched off for one site from the menu. Pages can't fill your Back history, and pop-ups you didn't tap for wait until you choose.</li>
+<li>Videos, audio, images and documents on the page show up in a tray. Tap one to download it. Streaming videos (HLS and DASH) are saved as one file.</li>
+<li>Maglev does not get around DRM. Protected video and live streams can't be saved, and Maglev says so.</li>
+</ul>
+
+<b>Subtitles</b>
+<ul>
+<li>Find subtitles for a video you've downloaded, from 21 free sources with no account. Open a finished download and tap Find subtitles.</li>
+<li>Results are grouped by how well they fit the file. The subtitle is saved next to the video, so players pick it up.</li>
+</ul>
+
+<b>Search and feeds</b>
+<ul>
+<li>One search box asks many public torrent sources at once and merges matching results. You can add your own Jackett or Prowlarr indexer.</li>
+<li>Follow a show or add an RSS feed, and Maglev adds new episodes that match your rules.</li>
+</ul>
+
+<b>You stay in control</b>
+<ul>
+<li>Wi-Fi only, VPN required, pause on low battery, and download only while charging.</li>
+<li>Transfers says why a download is held, with a button to change that setting. Swipe a row to pause, resume or remove it.</li>
+<li>Speed limits, a schedule, and Pause all, Resume all and Shut down in the notification.</li>
+<li>Files go to Download/Maglev or any folder you choose.</li>
+<li>Backup and restore your settings, torrents and downloads in one file. API keys are not included.</li>
+</ul>
+
+<b>Optional assistant</b>
+An assistant tab can search and explain problems in plain words. It always asks before it adds or changes anything. It is off until you add your own API key for an outside AI service, and your messages go to that service only when you use it. Turn it off and the tab disappears.
+
+<b>Network use</b>
+Maglev talks only to the sources you search, the subtitle sources you turn on, the sites you open and the filter-list addresses in Settings. It has no analytics, no ads and no account.
+
+Maglev doesn't host or index any content. What you download, and following the law where you live, is up to you.
+
+Maglev is free software under the GPL-3.0.
