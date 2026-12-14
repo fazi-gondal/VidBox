@@ -25,7 +25,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Video sites. yt-dlp, through youtubedl-android, only finds the file addresses of a video page. Maglev's own
+ * Video sites. yt-dlp, through youtubedl-android, only finds the file addresses of a video page. VidBox's own
  * downloader fetches them. The library is initialised on the first resolve, never on the main thread (the caller runs
  * [resolve] on an IO thread).
  *
@@ -87,7 +87,7 @@ object VideoSites {
     /** A read failed while the library's built-in copy still runs: the sites refuse that copy. The screen offers Update now. */
     const val OUTDATED = "VIDEO_SITES_OUTDATED"
     private const val OUTDATED_MESSAGE =
-        "Video support still runs the version that came with the app, and sites refuse it. Maglev gets the new one by itself on Wi-Fi, or tap Update now."
+        "Video support still runs the version that came with the app, and sites refuse it. VidBox gets the new one by itself on Wi-Fi, or tap Update now."
 
     @Volatile
     private var ready = false
@@ -169,7 +169,7 @@ object VideoSites {
 
     /**
      * True while the yt-dlp that runs is not one this app checked and saw run: a fresh install still on the library's
-     * built-in copy (a year behind the sites), or a copy left by an older Maglev. [VideoSitesUpdater] then asks for one
+     * built-in copy (a year behind the sites), or a copy left by an older VidBox. [VideoSitesUpdater] then asks for one
      * update soon instead of waiting for the daily one.
      */
     fun needsUpdateSoon(context: Context): Boolean = try {
@@ -417,7 +417,7 @@ object VideoSites {
     const val SNAPCHAT_DOWN = "SITE_SNAPCHAT_DOWN"
     /** A Snapchat story, profile or Discover page: no reader saves these. */
     const val SNAPCHAT_STORY = "SITE_SNAPCHAT_STORY"
-    private const val SNAPCHAT_DOWN_MESSAGE = "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later."
+    private const val SNAPCHAT_DOWN_MESSAGE = "Snapchat isn't working right now. VidBox updates its video reader on its own, so try again later."
     private const val SNAPCHAT_STORY_MESSAGE = "Snapchat stories and profiles can't be saved."
 
     /** A fresh holder id for a caller that doesn't bring one (`maglev-hold-<n>`). */
@@ -455,9 +455,9 @@ object VideoSites {
             null
         }
         if (host.isNullOrBlank()) throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
-        // The same guard the browser uses for a typed address: a page must not make Maglev read a phone on the network.
+        // The same guard the browser uses for a typed address: a page must not make VidBox read a phone on the network.
         if (com.maglev.engine.browser.LocalHost.isLanHost(host)) {
-            throw VideoSitesException(LAN_ADDRESS, "Maglev doesn't read video from addresses on your own network.")
+            throw VideoSitesException(LAN_ADDRESS, "VidBox doesn't read video from addresses on your own network.")
         }
         return clean
     }
@@ -577,7 +577,7 @@ object VideoSites {
         val landed = if (VideoHosts.isSnapchatShort(read.url)) followRedirects(read.url) ?: return read.url else read.url
         if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
         VideoHosts.snapchatSpotlight(landed)?.let { return it }
-        // A short link that led off Snapchat, or nowhere Maglev could follow: yt-dlp follows it itself.
+        // A short link that led off Snapchat, or nowhere VidBox could follow: yt-dlp follows it itself.
         if (!VideoHosts.isSnapchat(landed) || VideoHosts.isSnapchatShort(landed)) return landed
         throw VideoSitesException(SNAPCHAT_STORY, SNAPCHAT_STORY_MESSAGE)
     }
@@ -852,7 +852,7 @@ object VideoSites {
             throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
         }
         val use = useOf(context, read.url, acct, resp)
-        // An Instagram link with `img_index` (a carousel item Maglev saved by its place) reads the video at that place.
+        // An Instagram link with `img_index` (a carousel item VidBox saved by its place) reads the video at that place.
         val position = if (VideoHosts.isInstagram(read.url)) VideoHosts.photoPosition(read.url) else null
         // A queue entry asked for one video; if that one is gone on this read, saving the first video under its name is wrong.
         // Only a queue read is that strict: a link someone pasted with a place that holds a photo still opens the post's choices.
@@ -860,7 +860,7 @@ object VideoSites {
         val trimmed = trim(raw, position)
         // A post with neither a video nor a photo: what yt-dlp would have said without --ignore-no-formats-error.
         if ((trimmed.optJSONArray("formats")?.length() ?: 0) == 0 && !trimmed.has("images") && keepsPhotos(read.url)) {
-            throw VideoSitesException(NO_VIDEO, "There's no video in this post. Open it in Maglev's browser to see it.")
+            throw VideoSitesException(NO_VIDEO, "There's no video in this post. Open it in VidBox's browser to see it.")
         }
         checkReadable(trimmed)?.let { throw it }
         val text = trimmed.toString()
@@ -1110,7 +1110,7 @@ object VideoSites {
             val site = extractorSite(listOf(asking)) ?: extractorSite(errors) ?: linkSite
             if (use == null) {
                 return VideoSitesException(
-                    NEEDS_LOGIN, "This site only shows the video to signed-in people. Open it in Maglev's browser, sign in and play it.",
+                    NEEDS_LOGIN, "This site only shows the video to signed-in people. Open it in VidBox's browser, sign in and play it.",
                     site,
                 )
             }
@@ -1124,9 +1124,9 @@ object VideoSites {
         }
         return when {
             m.contains("unsupported url") ->
-                failed(NOT_SUPPORTED, "No video Maglev can read here. Open it in Maglev's browser to find the video.")
-            NO_VIDEO_HINTS.any { m.contains(it) } -> failed(NO_VIDEO, "There's no video in this post. Open it in Maglev's browser to see it.")
-            DRM_HINTS.any { m.contains(it) } -> failed(PROTECTED, "The site locks this video, so Maglev can't save it.")
+                failed(NOT_SUPPORTED, "No video VidBox can read here. Open it in VidBox's browser to find the video.")
+            NO_VIDEO_HINTS.any { m.contains(it) } -> failed(NO_VIDEO, "There's no video in this post. Open it in VidBox's browser to see it.")
+            DRM_HINTS.any { m.contains(it) } -> failed(PROTECTED, "The site locks this video, so VidBox can't save it.")
             m.contains("rate-limited by youtube") -> failed(RATE_LIMITED, "YouTube is limiting this connection or account for up to an hour.")
             m.contains("--cookies") -> signIn { it.contains("--cookies") }
             UNAVAILABLE_HINTS.any { m.contains(it) } -> failed(VIDEO_UNAVAILABLE, "It may be private, removed or blocked where you are.")
@@ -1166,7 +1166,7 @@ object VideoSites {
     )
 
     /**
-     * A read that answered but holds nothing Maglev can save: a live or upcoming stream, a video locked on every format,
+     * A read that answered but holds nothing VidBox can save: a live or upcoming stream, a video locked on every format,
      * or one sent only in small pieces (HLS or DASH) that the stream path can't save. Null when it has a plain file or a
      * stream it can save, or no formats at all (the
      * screen then says what it says for no video). Pure: works on the trimmed JSON.
@@ -1175,7 +1175,7 @@ object VideoSites {
         val liveStatus = trimmed.optString("live_status", "")
         if (liveStatus == "is_upcoming") return VideoSitesException(UPCOMING, "Try again once it's out.")
         if (trimmed.optBoolean("is_live", false) || liveStatus == "is_live") {
-            return VideoSitesException(LIVE, "Maglev can save it once the stream has ended.")
+            return VideoSitesException(LIVE, "VidBox can save it once the stream has ended.")
         }
         val formats = trimmed.optJSONArray("formats") ?: return null
         if (formats.length() == 0) return null
@@ -1193,12 +1193,12 @@ object VideoSites {
                 if (VideoSiteInfo.streamSavable(f)) savable++
             }
         }
-        if (locked == formats.length()) return VideoSitesException(PROTECTED, "The site locks this video, so Maglev can't save it.")
-        // Pieces Maglev can save through the stream path are a readable page (SoundCloud); only the rest is stream-only.
+        if (locked == formats.length()) return VideoSitesException(PROTECTED, "The site locks this video, so VidBox can't save it.")
+        // Pieces VidBox can save through the stream path are a readable page (SoundCloud); only the rest is stream-only.
         if (plain == 0 && pieces > 0 && savable == 0) {
             return VideoSitesException(
                 STREAM_ONLY,
-                "This site sends the video in small pieces. Open it in Maglev's browser, play it, then tap the video in Find videos.",
+                "This site sends the video in small pieces. Open it in VidBox's browser, play it, then tap the video in Find videos.",
             )
         }
         return null

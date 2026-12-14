@@ -17,7 +17,7 @@ import android.util.Log
  */
 object OpenLinks {
     /** Fully qualified like the app icon aliases, so the PR and beta builds resolve the same class. */
-    const val ALIAS = "com.maglev.OpenWebLink"
+    const val ALIAS = "com.vidbox.OpenWebLink"
 
     private const val TAG = "MaglevOpenLinks"
 

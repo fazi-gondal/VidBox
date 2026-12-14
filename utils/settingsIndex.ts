@@ -166,7 +166,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "about-support-maglev",
-    "Support Maglev",
+    "Support VidBox",
     "about",
     "About",
     ["donate", "sponsor", "sponsors", "support", "tip", "ko-fi", "kofi", "coffee", "upi", "pay", "money", "github", "free", "ad-free"],
@@ -793,7 +793,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "browser-list-maglev-fixes",
-    "Maglev fixes",
+    "VidBox fixes",
     "browser-blocklists",
     "Browser · Filter lists",
     ["maglev fixes", "one tap", "google sign in", "open in app", "app banner", "pop-ups", "filter list"],
@@ -1142,7 +1142,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "browser-clear-on-close",
-    "Clear history when Maglev closes",
+    "Clear history when VidBox closes",
     "browser-privacy",
     "Browser · Privacy and site data",
     [
@@ -3106,7 +3106,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "settings-stop-maglev",
-    "Stop Maglev",
+    "Stop VidBox",
     "settings",
     "Settings",
     ["stop", "shut down", "shutdown", "quit", "exit", "close", "kill", "turn off", "stop the app", "stop app", "force stop", "end", "stop everything", "stop downloads", "stop running in background"],

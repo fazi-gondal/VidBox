@@ -159,7 +159,7 @@ export interface VideoSiteOption {
   videoSizeExact?: boolean;
   ext: string;
   estBytes: number | null;
-  /** True only when the file Maglev writes is exactly this size: every part has the site's real length (a joined row is the sum of its parts). Never true for Audio only taken out of a video, nor for any size from a site off the list. */
+  /** True only when the file VidBox writes is exactly this size: every part has the site's real length (a joined row is the sum of its parts). Never true for Audio only taken out of a video, nor for any size from a site off the list. */
   sizeExact: boolean;
   video: VideoSitePart;
   /** Set when the video file has no sound: the engine fetches both and joins them. */
@@ -186,11 +186,11 @@ export interface VideoSiteInfo {
   audioTracks: VideoSiteAudioTrack[];
   /** The key of the track `options` use. */
   trackKey: string | null;
-  /** Every sound-only file of the chosen track, in any codec Maglev can save (the sound ladder's input). Empty on sites that only offer whole files. */
+  /** Every sound-only file of the chosen track, in any codec VidBox can save (the sound ladder's input). Empty on sites that only offer whole files. */
   audioSources: AudioSource[];
   /** The site's subtitles: its own tracks first, then the automatic ones. */
   subtitles: VideoSiteSubtitle[];
-  /** A post with several videos (a carousel, Bilibili parts): how many. Maglev saves the first. Null for one video. */
+  /** A post with several videos (a carousel, Bilibili parts): how many. VidBox saves the first. Null for one video. */
   postVideos: number | null;
   /** The page address yt-dlp settled on (`webpage_url`), so a site off the list can be named from it. Null when it gave none. */
   webpageUrl: string | null;
@@ -245,29 +245,29 @@ export interface VideoSiteErrorDetails {
  * and `videoSiteErrorMessage` puts the site in.
  */
 export const VIDEO_SITE_MESSAGES: Record<VideoSiteErrorCode, string> = {
-  SITE_NOT_SUPPORTED: "No video Maglev can read here. Open it in Maglev's browser to find the video.",
+  SITE_NOT_SUPPORTED: "No video VidBox can read here. Open it in VidBox's browser to find the video.",
   SITE_NEEDS_LOGIN: 'This site only shows this video to people who are signed in.',
   SITE_FAILED: "Couldn't read this video. Try again.",
-  /** The page has no video (a picture or text post). Nothing to retry; Maglev's browser can still show the post. */
-  SITE_NO_VIDEO: "There's no video in this post. Open it in Maglev's browser to see it.",
-  /** The page lists video, but none of it is a file Maglev can save. The browser may still find one. */
-  SITE_NO_FORMAT: "The site offers it in a way Maglev can't save yet. Open it in Maglev's browser to look for another copy.",
+  /** The page has no video (a picture or text post). Nothing to retry; VidBox's browser can still show the post. */
+  SITE_NO_VIDEO: "There's no video in this post. Open it in VidBox's browser to see it.",
+  /** The page lists video, but none of it is a file VidBox can save. The browser may still find one. */
+  SITE_NO_FORMAT: "The site offers it in a way VidBox can't save yet. Open it in VidBox's browser to look for another copy.",
   VIDEO_SITES_UNAVAILABLE: "Video sites aren't available in this build.",
   /**
    * The read failed while the copy that came with the app still runs (a fresh install that hasn't reached Wi-Fi yet).
    * The screen offers Update now, which may use mobile data because the person asked for it.
    */
   VIDEO_SITES_OUTDATED:
-    'Video support still runs the version that came with the app, and sites refuse it. Maglev gets the new one by itself on Wi-Fi, or tap Update now.',
+    'Video support still runs the version that came with the app, and sites refuse it. VidBox gets the new one by itself on Wi-Fi, or tap Update now.',
   /** Only HLS or DASH pieces: the browser's Find videos can save the stream. */
-  SITE_STREAM_ONLY: "This site sends the video in small pieces. Open it in Maglev's browser, play it, then tap the video in Find videos.",
-  SITE_PROTECTED: "The site locks this video, so Maglev can't save it.",
+  SITE_STREAM_ONLY: "This site sends the video in small pieces. Open it in VidBox's browser, play it, then tap the video in Find videos.",
+  SITE_PROTECTED: "The site locks this video, so VidBox can't save it.",
   SITE_UNAVAILABLE: 'It may be private, removed or blocked where you are.',
   SITE_UPCOMING: "Try again once it's out.",
-  STREAM_LIVE: 'Maglev can save it once the stream has ended.',
+  STREAM_LIVE: 'VidBox can save it once the stream has ended.',
   PLAYLIST_EMPTY: "It's empty, or every video in it is private or removed.",
   READ_TIMEOUT: "The site didn't answer in time. Try again.",
-  LAN_ADDRESS: "Maglev doesn't read video from addresses on your own network.",
+  LAN_ADDRESS: "VidBox doesn't read video from addresses on your own network.",
   /** Snapchat's reader is broken until it updates itself: nothing to retry now, and the browser can't save it either. */
   SITE_SNAPCHAT_DOWN: snapchatCopy.down,
   /** A Snapchat story or profile: no reader saves these. */
@@ -276,11 +276,11 @@ export const VIDEO_SITE_MESSAGES: Record<VideoSiteErrorCode, string> = {
   SITE_BLOCKED_WITH_SIGN_IN: "YouTube blocked this video even with your account. Signing in again won't help. Try again later.",
   SITE_RATE_LIMITED: 'YouTube is limiting your account or connection for up to an hour. Try again later.',
   SIGN_IN_PRIVATE:
-    "Turn off private browsing to use your account. On this phone, turning it off also signs you out of every site in Maglev's browser.",
-  SIGN_IN_BROWSER_UNSUPPORTED: "Maglev's browser can't share its sign-in on this phone.",
+    "Turn off private browsing to use your account. On this phone, turning it off also signs you out of every site in VidBox's browser.",
+  SIGN_IN_BROWSER_UNSUPPORTED: "VidBox's browser can't share its sign-in on this phone.",
   SIGN_IN_MISSING: 'This site only shows this video to people who are signed in.',
-  SIGN_IN_FILE_UNREADABLE: "Maglev can't open the cookies file you imported any more.",
-  SIGN_IN_UNAVAILABLE: "Maglev couldn't use your account just now. Try again.",
+  SIGN_IN_FILE_UNREADABLE: "VidBox can't open the cookies file you imported any more.",
+  SIGN_IN_UNAVAILABLE: "VidBox couldn't use your account just now. Try again.",
 };
 
 /** The read failed because video support still runs the copy that came with the app: offer Update now. */
@@ -288,13 +288,13 @@ export function offersReaderUpdate(code: string | undefined): boolean {
   return code === 'VIDEO_SITES_OUTDATED';
 }
 
-/** What an error screen offers: open the page in Maglev's browser, read again, close, or update video support. */
+/** What an error screen offers: open the page in VidBox's browser, read again, close, or update video support. */
 export type VideoSiteErrorStep = 'browser' | 'retry' | 'close' | 'update' | 'open';
 
 /**
  * The main action and the second one for each read error. Try again only where a second read can work (a failed or
  * timed-out read, being offline); a locked, upcoming or live video, or a local address, ends on Close; a page the
- * browser can still save from (stream-only, unavailable here, sign-in, unsupported) opens Maglev's browser. Any code
+ * browser can still save from (stream-only, unavailable here, sign-in, unsupported) opens VidBox's browser. Any code
  * not listed is treated as a failed read.
  */
 export function videoSiteErrorAction(code: string | undefined): { primary: VideoSiteErrorStep; secondary: VideoSiteErrorStep | null } {
@@ -364,7 +364,7 @@ export function videoJobAction(code: string | undefined): VideoJobStep {
   return wire[step];
 }
 
-/** The error's main action opens Maglev's browser instead of offering a retry. */
+/** The error's main action opens VidBox's browser instead of offering a retry. */
 export function errorOffersBrowser(code: string | undefined): boolean {
   return videoSiteErrorAction(code).primary === 'browser';
 }
@@ -379,13 +379,13 @@ export function isNoVideoError(code: string | undefined): boolean {
   return code === 'SITE_NO_VIDEO';
 }
 
-/** True for a code Maglev holds copy for. Any other code reads as the fixed fallback, so a screen can pick its own. */
+/** True for a code VidBox holds copy for. Any other code reads as the fixed fallback, so a screen can pick its own. */
 export function isVideoSiteErrorCode(code: string | undefined | null): code is VideoSiteErrorCode {
   return !!code && Object.prototype.hasOwnProperty.call(VIDEO_SITE_MESSAGES, code);
 }
 
 /**
- * What a person reads for an error: the copy Maglev holds for its code, with the site named where the code needs
+ * What a person reads for an error: the copy VidBox holds for its code, with the site named where the code needs
  * one. Never the engine's own text; an unknown code reads as a failed read. `details` is `EngineResult.details` (or a
  * job's or queue entry's `site` and `source`). Mirrors `QuickShareText.errorBody`.
  */
@@ -478,7 +478,7 @@ function streamUrlOf(f: RawFormat): string | null {
   return typeof u === 'string' && /^https:\/\//i.test(u) ? u : null;
 }
 
-/** A stream Maglev's stream path can save as one track: a playlist that is not locked. Whether it carries a picture is `kindOf`'s question. */
+/** A stream VidBox's stream path can save as one track: a playlist that is not locked. Whether it carries a picture is `kindOf`'s question. */
 function isStream(f: RawFormat): boolean {
   return streamKindOf(f) !== null && streamUrlOf(f) !== null && f.has_drm !== true;
 }
@@ -527,7 +527,7 @@ export const BEST_HEIGHT = 1080;
 /** The sound the joiner is offered with: the picker only pairs a picture with AAC (`savableAudio` below). */
 const JOIN_SOUND = 'mp4a.40.2';
 
-/** Kotlin `StreamMuxer.mimeForCodec`, narrowed to the four pictures and two sounds Maglev can name. */
+/** Kotlin `StreamMuxer.mimeForCodec`, narrowed to the four pictures and two sounds VidBox can name. */
 function mimeForCodec(codec: string | null | undefined): string | null {
   const c = (codec ?? '').trim().toLowerCase();
   if (c.startsWith('avc1') || c.startsWith('avc3') || c === 'h264') return 'video/avc';
@@ -709,7 +709,7 @@ function audioOption(tier: SoundQuality, c: Cand): VideoSiteAudioOption {
   };
 }
 
-/** The codec of a sound-only format, as the ladder names it. Null for anything Maglev doesn't save (Vorbis, AC-3, E-AC-3, unknown). */
+/** The codec of a sound-only format, as the ladder names it. Null for anything VidBox doesn't save (Vorbis, AC-3, E-AC-3, unknown). */
 function audioCodecOf(f: RawFormat): AudioCodec | null {
   const ac = (f.acodec ?? '').trim().toLowerCase();
   const ext = (f.ext ?? '').toLowerCase();
@@ -739,7 +739,7 @@ function audioSource(c: Cand, codec: AudioCodec, duration: number | null): Audio
 }
 
 /**
- * The sound ladder's sources: every sound-only plain file of the sound track in use, in any codec Maglev saves (a
+ * The sound ladder's sources: every sound-only plain file of the sound track in use, in any codec VidBox saves (a
  * track that only exists as Opus still counts), skipping `-drc` copies and locked files and preferring stereo. With no
  * plain file at all, a site that only streams gives its AAC playlists. `trackKey` is the track `options` use; when
  * that track has no sound-only file here, the original (top rank) is used.

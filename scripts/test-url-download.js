@@ -127,7 +127,7 @@ async function main() {
   check('share marker opens only with a link', link.isShareOpen({ url: 'https://x/a', from: 'share' }) && !link.isShareOpen({ url: 'https://x/a' }) && !link.isShareOpen({ from: 'share' }) && !link.isShareOpen({ url: 'https://x/a', from: 'other' }));
   for (const forged of [
     '/add-download?url=https%3A%2F%2Fevil.test%2Fa&from=share',
-    'maglev://add-download?url=https%3A%2F%2Fevil.test%2Fa&from=share',
+    'vidbox://add-download?url=https%3A%2F%2Fevil.test%2Fa&from=share',
     '/add-download?from=share&url=x',
     '/add-download?url=x&%66rom=share',
     '/add-download?url=x&FROM=share',

@@ -42,8 +42,8 @@ function check(name, cond, extra) {
   check('a plan that shows does not also advance (closing the sheet does)', H.highlightPlan('0.30', '0.27', false, true).advanceSilently === false && H.highlightPlan('0.30', '0.27', false, true).show.version === '0.30');
 
   console.log('[launch]');
-  check('a launcher start is plain', H.isPlainLaunch(null) && H.isPlainLaunch('') && H.isPlainLaunch(undefined) && H.isPlainLaunch('maglev://') && H.isPlainLaunch('maglev:///'));
-  check('a magnet, file, share, torrent link or deep link is not plain', ['magnet:?xt=urn:btih:abc', 'content://x/y.torrent', 'file:///sdcard/a.torrent', 'https://example.com/v', 'maglev://torrent/dl_ab12', 'maglev://browser?url=x'].every((u) => !H.isPlainLaunch(u)));
+  check('a launcher start is plain', H.isPlainLaunch(null) && H.isPlainLaunch('') && H.isPlainLaunch(undefined) && H.isPlainLaunch('vidbox://') && H.isPlainLaunch('vidbox:///'));
+  check('a magnet, file, share, torrent link or deep link is not plain', ['magnet:?xt=urn:btih:abc', 'content://x/y.torrent', 'file:///sdcard/a.torrent', 'https://example.com/v', 'vidbox://torrent/dl_ab12', 'vidbox://browser?url=x'].every((u) => !H.isPlainLaunch(u)));
 
   console.log('[entry]');
   const e = HIGHLIGHTS['0.30'];

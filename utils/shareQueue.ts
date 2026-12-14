@@ -4,7 +4,7 @@
  * `vidbox://share?u=<encoded>&u=<encoded>`. The first goes to the add flow at once; the rest wait here and
  * the Transfers screen opens the next one each time it is focused again.
  */
-const SHARE_PATH = /^(?:maglev:\/\/)?\/?share\?(.*)$/i;
+const SHARE_PATH = /^(?:vidbox:\/\/)?\/?share\?(.*)$/i;
 
 let queue: string[] = [];
 

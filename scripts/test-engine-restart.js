@@ -247,7 +247,7 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
     /val pauseAll: Boolean,\s*val resumeAll: Boolean/.test(model) && /val contentKey: String get\(\) = toString\(\)/.test(model) && /Request\(notice\.contentKey, notice\.grouped\)/.test(poster));
 }
 
-// Tile and plain notification taps open maglev://from/... so the launch is not "plain" (no new-feature dialog).
+// Tile and plain notification taps open vidbox://from/... so the launch is not "plain" (no new-feature dialog).
 {
   const fs = require('fs');
   const path = require('path');
@@ -258,10 +258,10 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   const open = tile.slice(tile.indexOf('private fun openApp()'));
   // The tap reaches the app through the one-shot store (the card puts the route there and starts the app plainly), so
   // the route is the card intent's allowlisted extra rather than the app's own VIEW intent.
-  ok('tile opens maglev://from/tile through the one-shot store', /ShareHandoff\.routeIntent\(this, "maglev:\/\/from\/tile"\)/.test(open));
+  ok('tile opens vidbox://from/tile through the one-shot store', /ShareHandoff\.routeIntent\(this, "vidbox:\/\/from\/tile"\)/.test(open));
   ok('tile keeps the API 34 PendingIntent branch', /SDK_INT >= 34[\s\S]*startActivityAndCollapse\(PendingIntent\.getActivity\(/.test(open) && /startActivityAndCollapse\(launch\)/.test(open));
   ok('tile no longer uses the launcher intent', !tile.includes('getLaunchIntentForPackage'));
-  ok('no-route notification tap opens maglev://from/notification through the one-shot store', /else -> "maglev:\/\/from\/notification"/.test(notif) && /ShareHandoff\.routeIntent\(context, link\)/.test(notif) && !notif.includes('getLaunchIntentForPackage'));
+  ok('no-route notification tap opens vidbox://from/notification through the one-shot store', /else -> "vidbox:\/\/from\/notification"/.test(notif) && /ShareHandoff\.routeIntent\(context, link\)/.test(notif) && !notif.includes('getLaunchIntentForPackage'));
   const nat = fs.readFileSync(path.join(__dirname, '../app/+native-intent.tsx'), 'utf8');
   ok('JS maps both hosts to "/"', /from\\\/\(tile\|notification\)/.test(nat));
 }

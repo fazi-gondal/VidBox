@@ -76,7 +76,7 @@ async function main() {
   check('allowed covers subdomains', u.isAllowedHost(['example.com'], 'a.b.example.com') && !u.isAllowedHost(['example.com'], 'notexample.com'));
   check('notice rate limit', u.noticeAllowed(0, 100) && !u.noticeAllowed(1000, 5999) && u.noticeAllowed(1000, 6000));
 
-  console.log('maglev://browser');
+  console.log('vidbox://browser');
   const r = u.browserIntentRoute;
   const NOW = 1700000000000;
   // Every deep link opens as a link (never typed) with a fresh open nonce.
@@ -87,10 +87,10 @@ async function main() {
   check('non-web url is dropped', r('/browser?url=javascript%3Aalert(1)', NOW) === '/browser' && r('/browser?url=file%3A%2F%2F%2Fa', NOW) === '/browser');
   check('each deep link gets its own nonce', r('/browser?url=https%3A%2F%2Fx.test', NOW) !== r('/browser?url=https%3A%2F%2Fx.test', NOW + 1));
   const enc = encodeURIComponent('https://x.test/a');
-  check('full maglev://browser?url= opens the page', r('maglev://browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
-  check('maglev:///browser?url= opens the page', r('maglev:///browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
-  check('full url, no param, is the bare route', r('maglev://browser') === '/browser' && r('MAGLEV://browser/') === '/browser');
-  check('full url, evil scheme dropped', r('maglev://browser?url=javascript%3Aalert(1)') === '/browser');
+  check('full vidbox://browser?url= opens the page', r('vidbox://browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
+  check('vidbox:///browser?url= opens the page', r('vidbox:///browser?url=' + enc, NOW) === linkRoute('https://x.test/a'));
+  check('full url, no param, is the bare route', r('vidbox://browser') === '/browser' && r('VIDBOX://browser/') === '/browser');
+  check('full url, evil scheme dropped', r('vidbox://browser?url=javascript%3Aalert(1)') === '/browser');
   check('appPath leaves other schemes', u.appPath('magnet:?xt=1') === 'magnet:?xt=1' && u.appPath('https://a.test/x') === 'https://a.test/x');
   {
     const src = read('app/+native-intent.tsx');
@@ -354,7 +354,7 @@ async function main() {
     check('streams do not say "later"', !/later version/i.test(b + read('components/browser/FoundTray.tsx') + read('constants/copy.ts')));
   }
   check('stream sheet probes and starts with the stream selection', /probeStream/.test(read('components/browser/StreamSheet.tsx')) && /stream:/.test(read('components/browser/StreamSheet.tsx')) && /StreamSheet/.test(read('app/browser.tsx')));
-  check('native intent routes maglev://browser', /browserIntentRoute/.test(read('app/+native-intent.tsx')));
+  check('native intent routes vidbox://browser', /browserIntentRoute/.test(read('app/+native-intent.tsx')));
   {
     const b = read('app/browser.tsx');
     const k = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/browser/MaglevBrowserView.kt');

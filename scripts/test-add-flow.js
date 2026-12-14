@@ -125,7 +125,7 @@ async function finder() {
   const pat = /const shared = (\/.*\/i)\.exec\(raw\);/.exec(intent);
   const sharedRe = pat ? eval(pat[1]) : /$^/;
   const route = (raw) => { const m = sharedRe.exec(raw); return m ? (isSafeShareId(m[1]) ? `/add-links?file=${m[1]}` : '/') : null; };
-  check('native intent maps maglev://add-links?file=<id> to the review list, safe ids only', !!pat && /isSafeShareId\(shared\[1\]\)/.test(intent) && route('maglev://add-links?file=ab12_-X') === '/add-links?file=ab12_-X' && route('/add-links?file=ab12') === '/add-links?file=ab12' && route('maglev://add-links?file=..%2Fx') === '/' && route('maglev://add-links?file=a/b') === '/' && route('maglev://other?file=ab') === null);
+  check('native intent maps vidbox://add-links?file=<id> to the review list, safe ids only', !!pat && /isSafeShareId\(shared\[1\]\)/.test(intent) && route('vidbox://add-links?file=ab12_-X') === '/add-links?file=ab12_-X' && route('/add-links?file=ab12') === '/add-links?file=ab12' && route('vidbox://add-links?file=..%2Fx') === '/' && route('vidbox://add-links?file=a/b') === '/' && route('vidbox://other?file=ab') === null);
 
   const { MaglevMockEngine } = await import('../modules/maglev-engine/src/MaglevMockEngine.ts');
   const eng = new MaglevMockEngine();

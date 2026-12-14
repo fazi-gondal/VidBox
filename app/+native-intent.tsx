@@ -51,7 +51,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     }
     // A share with several links leaves its text under a one-time id; only a plain id reaches the route, so a link from
     // anywhere can't smuggle a path or a query into it.
-    const shared = /^(?:maglev:\/\/)?\/?add-links\?(?:.*&)?file=([^&#]*)/i.exec(raw);
+    const shared = /^(?:vidbox:\/\/)?\/?add-links\?(?:.*&)?file=([^&#]*)/i.exec(raw);
     if (shared) return isSafeShareId(shared[1]) ? `/add-links?file=${shared[1]}` : '/';
     if (/^magnet:/i.test(raw)) return addRoute(raw);
     if (/^content:\/\//i.test(raw) || /^file:\/\//i.test(raw)) return addRoute(raw);
