@@ -1,4 +1,4 @@
-package com.maglev
+package com.vidbox
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.content.Intent

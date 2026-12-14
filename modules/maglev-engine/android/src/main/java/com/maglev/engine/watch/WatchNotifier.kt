@@ -12,7 +12,7 @@ import com.maglev.engine.share.ShareHandoff
 
 /**
  * Posts "<title> is up" for a watch. Open and Download are routes
- * (maglev://search?..., maglev://add-torrent?source=...) that reach the app through the one-shot store, so nothing is
+ * (vidbox://search?..., vidbox://add-torrent?source=...) that reach the app through the one-shot store, so nothing is
  * added without the Add screen's checks and a later start from the icon never replays them.
  */
 object WatchNotifier {

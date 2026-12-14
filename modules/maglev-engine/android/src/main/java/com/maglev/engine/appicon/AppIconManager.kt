@@ -28,7 +28,7 @@ object AppIconManager {
         "m-bare-lime", "m-bare-teal", "m-bare-mono", "nose", "dash", "crt", "amber",
     )
 
-    private const val PACKAGE = "com.maglev"
+    private const val PACKAGE = "com.vidbox"
 
     /** The icon chosen in this session but not applied yet. */
     @Volatile

@@ -6,7 +6,7 @@ import android.content.Context
  * Two small things that live in memory only, so a process that Android closed simply forgets them:
  *
  * - The Quick card's one-shot **sign-in tickets**: `issue(site)` makes 128 random bits kept for 2 minutes;
- *   `take(ticket)` answers the site once and deletes the ticket. A `maglev://` link from anywhere else has no ticket
+ *   `take(ticket)` answers the site once and deletes the ticket. A `vidbox://` link from anywhere else has no ticket
  *   Kotlin issued, so it can't open the sign-in tab.
  * - The sign-in tab's **cookie notes** (`signInBeginTab`, `signInRecordTab`): the (domain, name) of each cookie the jar
  *   held for the site when the tab's first page had loaded, so only a cookie that appeared after that counts as a sign-in, and only a sign-in cookie (see `SignInCookies.signedInSince`).

@@ -97,15 +97,15 @@ object Notifications {
     }
 
     /**
-     * Opens the app on a route (maglev://torrent/<id>, free-space, or from/notification for a tap with no page of its own).
+     * Opens the app on a route (vidbox://torrent/<id>, free-space, or from/notification for a tap with no page of its own).
      * The route goes through the one-shot store, so a later start from the icon never replays it.
      */
     private fun contentIntent(context: Context, torrentId: String? = null, route: String? = null): PendingIntent? {
         val link = when {
-            route != null -> "maglev://$route"
-            torrentId != null -> "maglev://torrent/" + Uri.encode(torrentId)
-            // A plain tap is not a plain launch: maglev://from/notification keeps the new-feature dialog waiting.
-            else -> "maglev://from/notification"
+            route != null -> "vidbox://$route"
+            torrentId != null -> "vidbox://torrent/" + Uri.encode(torrentId)
+            // A plain tap is not a plain launch: vidbox://from/notification keeps the new-feature dialog waiting.
+            else -> "vidbox://from/notification"
         }
         // Different data makes a distinct PendingIntent, so one request code is enough.
         return PendingIntent.getActivity(

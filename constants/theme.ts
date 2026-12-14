@@ -1,7 +1,7 @@
 import { DEFAULT_FONT_STYLE, fontFamilies, resolveFontStyle, slotAdvance, type FontStyleName } from './fontStyles.ts';
 
 /**
- * Maglev theme foundation.
+ * VidBox theme foundation.
  *
  * STYLE PATTERN (applies to every screen and component):
  *   const { colors } = useTheme();

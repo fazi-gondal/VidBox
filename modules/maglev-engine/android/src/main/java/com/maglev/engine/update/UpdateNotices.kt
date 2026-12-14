@@ -30,7 +30,7 @@ object UpdateNotices {
 
     /** Opens Updates, where the update card is. */
     private fun aboutIntent(context: Context): PendingIntent {
-        val i = ShareHandoff.routeIntent(context, "maglev://settings/updates")
+        val i = ShareHandoff.routeIntent(context, "vidbox://settings/updates")
         return PendingIntent.getActivity(context, 4201, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

@@ -61,7 +61,7 @@ export const HIGHLIGHTS: Record<string, Highlight> = {
   },
   '1.4': {
     title: 'A new ad blocker, and debrid',
-    body: "Maglev's browser blocks ads like the best blockers do, and torrents can download through TorBox:",
+    body: "VidBox's browser blocks ads like the best blockers do, and torrents can download through TorBox:",
     icon: 'shield',
     tryRoute: '/settings/browser-blocklists',
     tryLabel: 'See filter lists',

@@ -125,7 +125,7 @@ async function settleRoute(deps: () => DebugDeps, want: string | null): Promise<
 const open: Handler = async (args, deps) => {
   const link = str(args.link);
   if (link) {
-    if (!/^maglev:\/\//i.test(link)) return fail('bad_args', 'link must start with maglev://');
+    if (!/^maglev:\/\//i.test(link)) return fail('bad_args', 'link must start with vidbox://');
     // Android hands it to the app as a launch link does, so the same rewrites and refusals apply.
     await Linking.openURL(link);
     const w = await settleRoute(deps, null);

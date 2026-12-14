@@ -91,8 +91,8 @@ class QuickShareActivity : Activity() {
             if (ShareHandoff.allowedRoute(route)) launchApp(route) else rejectRoute()
             return
         }
-        // Maglev's own route intents carry maglev:// data and no action. One whose route we could not read is rejected.
-        // Only a maglev:// route may close the card without showing anything: whatever another app sends ends on a card,
+        // Maglev's own route intents carry vidbox:// data and no action. One whose route we could not read is rejected.
+        // Only a vidbox:// route may close the card without showing anything: whatever another app sends ends on a card,
         // an add or the app, at worst the "No link" card with Copy details, so a hand-off we misread still gets reported.
         if (original.action == null && original.data?.scheme.equals("maglev", ignoreCase = true)) {
             rejectRoute()
@@ -154,7 +154,7 @@ class QuickShareActivity : Activity() {
         // (the same route as Find videos), with no card and no request from here. A link that is really a file is caught by
         // the browser's own download handling.
         if (aliasLink != null && cls.kind == ShareKind.WEB_PAGE) {
-            launchApp("maglev://browser?url=" + Uri.encode(aliasLink))
+            launchApp("vidbox://browser?url=" + Uri.encode(aliasLink))
             return
         }
         // With a debrid service connected, a magnet is not read from peers before the user chose where it downloads: it goes
@@ -231,7 +231,7 @@ class QuickShareActivity : Activity() {
             val id = if (text != null && LinkFinder.countLinks(text) >= minLinks) LinkShare.put(app, text) else null
             ui.post {
                 if (isDestroyed) return@post
-                if (id != null) launchApp("maglev://add-links?file=" + Uri.encode(id)) else showCard(shapeAsSent)
+                if (id != null) launchApp("vidbox://add-links?file=" + Uri.encode(id)) else showCard(shapeAsSent)
             }
         }
     }
@@ -375,7 +375,7 @@ class QuickShareActivity : Activity() {
 
     /**
      * Copies each local .torrent into the cache (off the main thread) and hands over the copies, because the read grant
-     * of the original dies with this card. Several files travel as one packed maglev://share link. A file that cannot be
+     * of the original dies with this card. Several files travel as one packed vidbox://share link. A file that cannot be
      * kept is skipped and a toast says how many were kept; if none can, the card says so and nothing opens.
      */
     private fun keepLocalTorrents(sources: List<String>, packed: Boolean) {
@@ -389,7 +389,7 @@ class QuickShareActivity : Activity() {
                     !packed && kept.size == 1 -> launchApp(kept[0])
                     else -> {
                         if (kept.size < sources.size) toast(QuickShareText.someKept(kept.size, sources.size))
-                        launchApp("maglev://share?" + kept.joinToString("&") { "u=" + Uri.encode(it) })
+                        launchApp("vidbox://share?" + kept.joinToString("&") { "u=" + Uri.encode(it) })
                     }
                 }
             }
@@ -539,7 +539,7 @@ class QuickShareActivity : Activity() {
         val b = QuickShareBar(this, QuickShareCard.palette(this, QuickSharePrefs.appearanceMode(applicationContext)))
         bar = b
         barJob = job
-        val open = QuickShareBar.Action(QuickShareText.OPEN) { launchApp("maglev://from/notification") }
+        val open = QuickShareBar.Action(QuickShareText.OPEN) { launchApp("vidbox://from/notification") }
         val actions = if (job != null) listOf(QuickShareBar.Action(QuickShareText.UNDO) { undo() }, open) else listOf(open)
         b.show(title, line, actions)
         setContentView(b.view)
@@ -748,7 +748,7 @@ class QuickShareActivity : Activity() {
                 CardAction.ASK_YES -> v.answerNextTime(true)
                 CardAction.ASK_NO -> v.answerNextTime(false)
                 CardAction.CHANGE_SETTINGS -> v.changeSettings()
-                CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("maglev://free-space"))
+                CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("vidbox://free-space"))
                 CardAction.OPEN_IN_MAGLEV, CardAction.COPY_DETAILS -> Unit
             }
             return
@@ -756,9 +756,9 @@ class QuickShareActivity : Activity() {
         when (a) {
             CardAction.CLOSE -> finish()
             CardAction.OPEN_IN_MAGLEV -> openMaglev(null)
-            CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("maglev://free-space"))
+            CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("vidbox://free-space"))
             CardAction.TRY_AGAIN -> retryAsk()
-            CardAction.FIND_VIDEOS -> openMaglev(Uri.parse("maglev://browser?url=" + Uri.encode(cls.source ?: "")))
+            CardAction.FIND_VIDEOS -> openMaglev(Uri.parse("vidbox://browser?url=" + Uri.encode(cls.source ?: "")))
             CardAction.DOWNLOAD, CardAction.DOWNLOAD_ANYWAY -> download()
             CardAction.COPY_DETAILS -> copyDetails()
             CardAction.MORE_OPTIONS, CardAction.OPEN_BROWSER, CardAction.CHOOSE_VIDEOS, CardAction.GET_PLAYLIST,

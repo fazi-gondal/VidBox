@@ -1,7 +1,7 @@
 import { Platform, requireOptionalNativeModule } from 'expo-modules-core';
 
 // Asks Android whether the quick share card just handed the app this exact link. Only Maglev's own code can set it,
-// so it tells a real share apart from a maglev://add-download link that a web page or app opened.
+// so it tells a real share apart from a vidbox://add-download link that a web page or app opened.
 
 let Native: any = null;
 try {

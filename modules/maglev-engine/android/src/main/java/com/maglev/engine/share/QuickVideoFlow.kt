@@ -170,7 +170,7 @@ class QuickVideoFlow(
     fun changeSettings() {
         if (leaving) return
         leaving = true
-        host.launch("maglev://settings/video-sites?focus=video-sites-quality", null)
+        host.launch("vidbox://settings/video-sites?focus=video-sites-quality", null)
     }
 
     /** Kills the card's read and forgets it: `YouClose`, a second share, Try again and the hard limit all go through here. */
@@ -210,21 +210,21 @@ class QuickVideoFlow(
         if (phase != Phase.ERROR || leaving) return
         leaving = true
         val ticket = SignInTickets.issue(site)
-        host.launch("maglev://download-options?url=" + Uri.encode(url) + "&signInTicket=" + Uri.encode(ticket), url)
+        host.launch("vidbox://download-options?url=" + Uri.encode(url) + "&signInTicket=" + Uri.encode(ticket), url)
     }
 
     /** Open: Download options for the link, which reads again and shows the code's block. */
     fun openOptions() {
         if (leaving) return
         leaving = true
-        host.launch("maglev://download-options?url=" + Uri.encode(url), url)
+        host.launch("vidbox://download-options?url=" + Uri.encode(url), url)
     }
 
     /** Use a cookies file, Open cookies file: Settings → Sites that use your account, with that section open. */
-    fun otherWays() = host.launch("maglev://settings/video-sites-sign-in?other=1", null)
+    fun otherWays() = host.launch("vidbox://settings/video-sites-sign-in?other=1", null)
 
     /** Open settings for a private-browsing refusal: Settings → Browser → Privacy and site data. */
-    fun privateSettings() = host.launch("maglev://settings/browser-privacy", null)
+    fun privateSettings() = host.launch("vidbox://settings/browser-privacy", null)
 
     /** The next-time question: Yes adds the site to Sites that use your account, No never asks again for it. */
     fun answerNextTime(yes: Boolean) {
@@ -394,7 +394,7 @@ class QuickVideoFlow(
 
     /**
      * `YouTapMoreOptions`: Download options in Maglev. A read still running goes with it: its hold moves to a holder id
-     * the screen takes over (`maglev://download-options?url=&holder=`), so the read is never read twice and never
+     * the screen takes over (`vidbox://download-options?url=&holder=`), so the read is never read twice and never
      * left running. If the screen never takes it, the 3-minute limit lets the read go. A finished read waits in the
      * read cache with its time, which the screen checks for age.
      */
@@ -413,26 +413,26 @@ class QuickVideoFlow(
         }
         holder = null
         readId = 0
-        host.launch("maglev://download-options?url=" + Uri.encode(url) + (held?.let { "&holder=" + Uri.encode(it) + "&since=" + readStartedAt } ?: ""), url)
+        host.launch("vidbox://download-options?url=" + Uri.encode(url) + (held?.let { "&holder=" + Uri.encode(it) + "&since=" + readStartedAt } ?: ""), url)
     }
 
     /** `YouChooseVideos`: a playlist always opens the picker. */
     fun chooseVideos() {
         if (phase != Phase.PLAYLIST) return
-        host.launch("maglev://choose-videos?url=" + Uri.encode(url), url)
+        host.launch("vidbox://choose-videos?url=" + Uri.encode(url), url)
     }
 
     /** "Get the playlist" on a video that is part of one. */
     fun getPlaylist() {
         val list = playlistOf(url) ?: return
         val link = "https://www.youtube.com/playlist?list=" + Uri.encode(list)
-        host.launch("maglev://choose-videos?url=" + Uri.encode(link), link)
+        host.launch("vidbox://choose-videos?url=" + Uri.encode(link), link)
     }
 
     /** `YouOpenBrowser`: the page in Maglev's browser, where a found stream opens the stream sheet. */
-    fun openBrowser() = host.launch("maglev://browser?url=" + Uri.encode(url), null)
+    fun openBrowser() = host.launch("vidbox://browser?url=" + Uri.encode(url), null)
 
-    fun update() = host.launch("maglev://settings/updates", null)
+    fun update() = host.launch("vidbox://settings/updates", null)
 
     /** An error's step: its main or second button. */
     fun step(s: ErrorStep) = when (s) {

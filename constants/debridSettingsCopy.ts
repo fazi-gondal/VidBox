@@ -8,7 +8,7 @@ export const debridSettingsCopy = {
   hubOff: 'Off',
   hubSignIn: 'Sign in again',
   intro:
-    "A debrid service downloads torrents on its own servers, then sends you the files over a fast direct link. It's a paid service you sign up for yourself. Maglev works the same without one.",
+    "A debrid service downloads torrents on its own servers, then sends you the files over a fast direct link. It's a paid service you sign up for yourself. VidBox works the same without one.",
   servicesHeader: 'Services',
   notConnected: 'Not connected',
   signedOut: 'Signed out · Sign in again',
@@ -44,7 +44,7 @@ export const debridSettingsCopy = {
   /** Under the Services card. Every service is Experimental. */
   experimentalNote: 'Every debrid service here is Experimental. Each needs a paid plan with that service, and may not work for every account.',
   /** Under a TorBox row on its Free plan. The account stays connected. */
-  torboxFreeNote: "TorBox Free accounts can't be used from apps. TorBox's website still works. A paid TorBox plan lets Maglev use it.",
+  torboxFreeNote: "TorBox Free accounts can't be used from apps. TorBox's website still works. A paid TorBox plan lets VidBox use it.",
 } as const;
 
 /** One account sheet. `code` is "code" for TorBox and Real-Debrid, "PIN" for AllDebrid; Offcloud has only a pasted key. */
@@ -88,7 +88,7 @@ export const debridSheetCopy = {
   linesPlan: (plan: string) => `Plan: ${plan}`,
   disconnect: 'Disconnect',
   disconnectTitle: (service: string) => `Disconnect ${service}?`,
-  disconnectBody: (service: string) => `Maglev forgets your key. Torrents already on ${service} stay in your ${service} account.`,
+  disconnectBody: (service: string) => `VidBox forgets your key. Torrents already on ${service} stay in your ${service} account.`,
   disconnectJobs: (n: number, service: string) =>
     `${n === 1 ? '1 transfer using' : `${n} transfers using`} ${service} will stop. Their unfinished files stay in your downloads and nothing is deleted.`,
   cancel: 'Cancel',

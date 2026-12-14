@@ -48,7 +48,7 @@ export const glossary = {
 export const ACRONYMS = ['VPN', 'URL', 'RSS', 'SD', 'DHT', 'IP', 'ID', 'USB', 'UI', 'OK', 'API', 'VLC', 'HTTP', 'HTTPS', 'UPnP'] as const;
 
 /** Capitalised words that may appear mid-sentence. */
-export const PROPER_WORDS = ['Maglev', "Maglev's", 'Android', 'Transfers', 'Wi-Fi', 'Atom', 'Settings', 'Search', 'Feeds', 'Undo', 'Retry', 'Install', 'Remove'] as const;
+export const PROPER_WORDS = ['VidBox', "VidBox's", 'Android', 'Transfers', 'Wi-Fi', 'Atom', 'Settings', 'Search', 'Feeds', 'Undo', 'Retry', 'Install', 'Remove'] as const;
 
 const toName = (s: string | number) => String(s);
 
@@ -70,7 +70,7 @@ export const notices = {
     clipboardEmpty: 'Your clipboard is empty.',
     startDownloadFailed: "Couldn't start this download.",
     folderPickerFailed: "Couldn't open the folder picker. Try again.",
-    folderNotDirect: "Maglev can't save straight into that folder. Pick another one.",
+    folderNotDirect: "VidBox can't save straight into that folder. Pick another one.",
     storageRefused: 'Storage access was refused. Files are saved in app storage instead.',
     readFileFailed: "Couldn't read that file. Pick another one.",
     removeTorrentFailed: "Couldn't remove this torrent. Try again.",
@@ -107,8 +107,8 @@ export const notices = {
     permission: 'Blocked a request for your camera, mic or location.',
     notFound: "Couldn't find this site. Check the address.",
     redirectNotFound: "This site sent you to a missing page. Go back or retry.",
-    drm: "This video is protected. Maglev can't save it.",
-    blob: "This player streams in a way Maglev can't save.",
+    drm: "This video is protected. VidBox can't save it.",
+    blob: "This player streams in a way VidBox can't save.",
     /** Copying a file the page built itself (a Download or Export button). */
     fileBusy: 'Getting the file from the page.',
     fileFailed: "Couldn't save this file from this page.",
@@ -184,16 +184,16 @@ export const banners = {
     legacyStorageDenied: { title: 'Storage access denied', body: 'Files are saved in app storage instead.' },
   },
   storage: {
-    folderAccessLost: { title: 'Folder access lost', body: 'Maglev can no longer write to your chosen folder.' },
+    folderAccessLost: { title: 'Folder access lost', body: 'VidBox can no longer write to your chosen folder.' },
     appStorageFallback: { title: 'Files are saved in app storage', body: "The download folder isn't available right now." },
   },
   browser: {
     installer: { title: 'This is an app installer', body: 'Only download it if you trust the site.' },
-    sslRefused: { title: "Couldn't open this page securely", body: "The site's certificate isn't trusted, so Maglev stopped." },
+    sslRefused: { title: "Couldn't open this page securely", body: "The site's certificate isn't trusted, so VidBox stopped." },
     localRefused: { title: 'Blocked a device on your network', body: "Pages can't send you there. Type the address yourself if you trust it." },
     streamProtected: { title: 'This video is protected' },
     streamLive: { title: 'This is a live stream' },
-    streamUnsupported: { title: "Maglev can't save this kind of stream" },
+    streamUnsupported: { title: "VidBox can't save this kind of stream" },
     streamFailed: { title: "Couldn't read this stream" },
   },
   addDownload: {
@@ -249,7 +249,7 @@ export const empty = {
   transfers: {
     none: { title: 'Nothing downloading', body: 'Paste a link to a video, file, magnet or torrent, or find something.' },
     /** Under the finder tiles: the Share route, which the screen's buttons don't cover. */
-    shareHint: 'In another app, tap "Share", then Maglev.',
+    shareHint: 'In another app, tap "Share", then VidBox.',
     noMatch: { title: 'No matching transfers', body: 'Try a different search.' },
     noneInFilter: (filter: string | number) => ({
       title: `No ${toName(filter).toLowerCase()} transfers`,
@@ -281,7 +281,7 @@ export const empty = {
     noMatchingFiles: { title: 'No files match', body: 'Try a different search or clear the filter.' },
     duplicate: { title: 'Already in Transfers', body: 'This torrent is already added.' },
     timedOut: { title: "Couldn't find torrent info" },
-    timedOutMagnet: 'No peers answered in time. Retry, or add it anyway and Maglev keeps looking.',
+    timedOutMagnet: 'No peers answered in time. Retry, or add it anyway and VidBox keeps looking.',
     timedOutFile: 'No peers answered in time.',
     readFailed: { title: "Couldn't read this torrent" },
   },
@@ -307,12 +307,12 @@ export const empty = {
   browser: {
     start: { title: 'Nothing open yet', body: 'Type an address or search for something above.' },
     crashed: { title: 'This page stopped working', body: 'Reload to try it again.' },
-    noFiles: { title: 'No files found yet', body: 'Play a video or open a page with files. Maglev lists what it finds here.' },
+    noFiles: { title: 'No files found yet', body: 'Play a video or open a page with files. VidBox lists what it finds here.' },
     noAllowedSites: { title: 'No allowed sites', body: 'Sites where you turn blocking off show up here.' },
     historyEmpty: { title: 'No history yet', body: 'Pages you open in the browser show up here.' },
     historyOff: { title: 'History is off', body: 'Turn it on in the browser settings to keep pages you open.' },
     historyNoResults: { title: 'No matches', body: 'Try another word or part of an address.' },
-    historyFailed: { title: "History isn't available", body: "Maglev couldn't open it. Try again." },
+    historyFailed: { title: "History isn't available", body: "VidBox couldn't open it. Try again." },
   },
   engineError: {
     title: "The downloader didn't start",
@@ -355,10 +355,10 @@ export const addTorrentSpaceCopy = {
   biggestFirst: 'Biggest first',
   biggestFirstHint: 'Untick the largest files until the rest fits',
   skipToFit: 'Untick this and it fits',
-  stagingMaglev: 'Maglev storage',
+  stagingMaglev: 'VidBox storage',
   stagingTarget: 'Target folder',
   stagingFree: (size: string) => `${size} free`,
-  stagingNote: 'Files wait in Maglev storage before they move, so room there counts twice.',
+  stagingNote: 'Files wait in VidBox storage before they move, so room there counts twice.',
   barLabel: (picked: string, room: string, over: boolean) =>
     `${picked} picked. Room for ${room}.${over ? ' Over the room.' : ''}`,
 } as const;
@@ -417,8 +417,8 @@ export const historyCopy = {
     saveSubtitle: 'Keeps the pages you open on this phone.',
     suggest: 'Suggest from history',
     suggestSubtitle: 'Shows matching pages while you type an address.',
-    clearOnClose: 'Clear history when Maglev closes',
-    clearOnCloseSubtitle: 'Clears history when you close Maglev, and again when it next starts.',
+    clearOnClose: 'Clear history when VidBox closes',
+    clearOnCloseSubtitle: 'Clears history when you close VidBox, and again when it next starts.',
     open: 'History',
     clear: 'Clear history',
   },
@@ -496,7 +496,7 @@ export const browserTabs = {
     allowedSites: 'Sites allowed to open pop-ups',
     remove: 'Remove',
     darkPages: 'Dark pages',
-    darkPagesSubtitle: 'Darken pages that only have a light look, when Maglev is dark.',
+    darkPagesSubtitle: 'Darken pages that only have a light look, when VidBox is dark.',
   },
 } as const;
 
@@ -557,12 +557,12 @@ export const streamSheet = {
 export const onboarding = {
   welcome: {
     title: 'Download almost any link',
-    body: 'Share it to Maglev, or paste it here. Torrents work too.',
+    body: 'Share it to VidBox, or paste it here. Torrents work too.',
     detail: 'Search many sources at once, find videos in the browser, and follow feeds for new releases.',
   },
   notifications: {
     title: 'Know when it is done',
-    body: 'Maglev tells you when a download finishes, and shows progress while it runs in the background.',
+    body: 'VidBox tells you when a download finishes, and shows progress while it runs in the background.',
   },
   folder: {
     title: 'Download folder',
@@ -570,7 +570,7 @@ export const onboarding = {
   },
   background: {
     title: 'Keep running',
-    body: 'Android may stop downloads to save battery. Allow Maglev to keep running?',
+    body: 'Android may stop downloads to save battery. Allow VidBox to keep running?',
   },
   mobileData: {
     title: 'Download on mobile data?',
@@ -623,7 +623,7 @@ export const linkBatchCopy = {
     link: (host: string) => `Link · ${host}`,
     playlist: 'A playlist. Add it on its own to pick videos.',
     ownNetwork: 'On your own network. Add it on its own.',
-    unsupported: "Not a web link. Maglev can't add it.",
+    unsupported: "Not a web link. VidBox can't add it.",
     inTransfers: 'Already in Transfers',
     overCap: 'Over the limit for one add',
     later: 'Link · checked when added',
@@ -739,7 +739,7 @@ export const tabsCopy = {
 /** Settings > Appearance > App icon. The hint is linted like a banner body: at most 16 words, ends with a period. */
 export const appIconCopy = {
   label: 'App icon',
-  hint: 'Changes when you leave Maglev. Your home screen may take a moment to update.',
+  hint: 'Changes when you leave VidBox. Your home screen may take a moment to update.',
   /** "Teal app icon, selected" */
   a11y: (name: string, selected: boolean) => `${name} app icon${selected ? ', selected' : ''}`,
 } as const;
@@ -747,7 +747,7 @@ export const appIconCopy = {
 /** The screen shown when a screen crashes, and the crash log row in Settings > About. */
 export const errorScreenCopy = {
   title: 'Something went wrong',
-  body: 'Maglev hit a problem on this screen. Reload to try again.',
+  body: 'VidBox hit a problem on this screen. Reload to try again.',
   reload: 'Reload',
   copy: 'Copy crash report',
   copied: 'Report copied',
@@ -856,7 +856,7 @@ export const sortByTypeCopy = {
   },
   detailBanner: {
     title: (rootName: string) => `Saved to the ${rootName} folder`,
-    body: (folderName: string) => `Maglev couldn't write to ${folderName}, so it saved here.`,
+    body: (folderName: string) => `VidBox couldn't write to ${folderName}, so it saved here.`,
   },
 } as const;
 
@@ -890,7 +890,7 @@ export const backupCopy = {
     torrents: 'Torrents',
     downloads: 'Downloads',
   },
-  torrentsNote: 'Torrents and downloads are added paused. Files are not in the backup, so Maglev checks the saved folder first.',
+  torrentsNote: 'Torrents and downloads are added paused. Files are not in the backup, so VidBox checks the saved folder first.',
   settingsConfirm: {
     title: 'Replace your settings?',
     body: 'The settings in this backup replace the ones on this phone. Bookmarks are added to yours.',
@@ -911,7 +911,7 @@ export const backupCopy = {
     defaults.length === 1
       ? `Restored. One folder name wasn't valid, so ${defaults[0]} went back to its default.`
       : `Restored. Some folder names weren't valid, so ${defaults.join(', ')} went back to their defaults.`,
-  restartNote: 'Some changes show after you restart Maglev.',
+  restartNote: 'Some changes show after you restart VidBox.',
   startAll: 'Start all',
   started: (n: number) => `Started ${n}`,
   done: 'Done',
@@ -928,7 +928,7 @@ export const statsCopy = {
     week: 'downloaded this week', weekOpen: 'downloaded this week so far',
     month: (m: string) => `downloaded in ${m}`, monthOpen: (m: string) => `downloaded in ${m} so far`,
     year: (y: string) => `downloaded in ${y}`, yearOpen: (y: string) => `downloaded in ${y} so far`,
-    all: 'downloaded with Maglev',
+    all: 'downloaded with VidBox',
     vs: (size: string, more: boolean, what: string, soFar: boolean) => `${size} ${more ? 'more' : 'less'} than ${what}${soFar ? ' so far' : ''}`,
     same: (what: string) => `Same as ${what}`,
     since: (d: string) => `Since ${d}`,
@@ -939,7 +939,7 @@ export const statsCopy = {
     topSource: 'Top place', ofBytes: (p: number) => `${p}% of finished bytes`, notEnough: 'Not enough yet',
     blocked: 'Blocked', blockedSub: 'ads and trackers', countingFromToday: 'Counting from today',
   },
-  vias: { torrent: 'Torrents', video: 'Video sites', link: 'File links', browser: 'Browser', debrid: 'Debrid', share: 'Shared to Maglev', unknown: 'Unknown (before the update)' },
+  vias: { torrent: 'Torrents', video: 'Video sites', link: 'File links', browser: 'Browser', debrid: 'Debrid', share: 'Shared to VidBox', unknown: 'Unknown (before the update)' },
   viaShort: { torrent: 'torrent', video: 'video site', link: 'file link', browser: 'browser', debrid: 'debrid', share: 'shared' },
   cargo: {
     title: 'Where it came from', size: 'Size', count: 'Count', measureLabel: 'Measure by',
@@ -1047,7 +1047,7 @@ export const statsCopy = {
     body: "This removes every recorded download, day and month. Your downloaded files stay. This can't be undone.",
     confirm: 'Forget history', cancel: 'Cancel',
   },
-  off: { title: 'Stats are off', body: "Maglev isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.' },
+  off: { title: 'Stats are off', body: "VidBox isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.' },
   failedRead: { title: "Stats couldn't be read", body: 'Try again later.' },
 } as const;
 
@@ -1096,8 +1096,8 @@ export const photoCopy = {
  */
 export const snapchatCopy = {
   downTitle: 'Try Snapchat again later',
-  down: "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later.",
-  storyTitle: "Maglev can't save this from Snapchat",
+  down: "Snapchat isn't working right now. VidBox updates its video reader on its own, so try again later.",
+  storyTitle: "VidBox can't save this from Snapchat",
   story: "Snapchat stories and profiles can't be saved.",
 } as const;
 // endregion snapchat
@@ -1117,7 +1117,7 @@ export const quickShareCopy = {
   savesTo: 'Saves to',
   download: 'Download',
   downloadAnyway: 'Download anyway',
-  openInMaglev: 'Open in Maglev',
+  openInMaglev: 'Open in VidBox',
   freeUpSpace: 'Free up space',
   findVideos: 'Find videos on this page',
   close: 'Close',
@@ -1132,21 +1132,21 @@ export const quickShareCopy = {
   noLink: 'No link in what you shared',
   copyDetails: 'Copy details',
   detailsCopied: 'Copied. Paste it into your bug report.',
-  alreadyIn: 'Already in Maglev',
-  added: 'Added to Maglev',
-  addedServiceLater: 'Added to Maglev. It starts when you open the app.',
+  alreadyIn: 'Already in VidBox',
+  added: 'Added to VidBox',
+  addedServiceLater: 'Added to VidBox. It starts when you open the app.',
   couldNotAdd: "Couldn't add that. Try again.",
   /** A magnet sent to the default debrid service without the card. The service gets it a few seconds later, so this
    * says it is on its way, not that it arrived. Mirrored in share/QuickShareText.kt sendingTo. */
   sendingTo: (service: string) => `Sending to ${service}`,
-  engineFailed: "Maglev couldn't start. Open the app and try again.",
+  engineFailed: "VidBox couldn't start. Open the app and try again.",
   /** The low-space line. Same wording as freeUpLine in utils/admissionCopy.ts; mirrored in QuickShareText.kt notEnoughSpace. */
   notEnoughSpace: (shortfall: string, othersPending: boolean) =>
     `Not enough space. Free up ${shortfall} to download this.${othersPending ? ' Your other downloads are using the rest.' : ''}`,
   /** Mirrored in share/QuickShareText.kt someKept. */
   someKept: (kept: number, total: number) => `Added ${kept} of ${total} files. The rest couldn't be read.`,
   /**
-   * The bar a share shows with Download right away on (share/QuickShareBar.kt): "Adding to Maglev" with Undo and Open,
+   * The bar a share shows with Download right away on (share/QuickShareBar.kt): "Adding to VidBox" with Undo and Open,
    * its muted line is the site and what will be saved (`video.upTo`, the audio format), never a claim about the video.
    */
   bar: {
@@ -1171,18 +1171,18 @@ export const quickShareCopy = {
     partOfPlaylist: 'Part of a playlist',
     getPlaylist: 'Get the playlist',
     chooseVideos: 'Choose videos',
-    openInBrowser: "Open in Maglev's browser",
+    openInBrowser: "Open in VidBox's browser",
     updateNow: 'Update now',
-    addingToMaglev: 'Adding to Maglev',
+    addingToMaglev: 'Adding to VidBox',
     slowTitle: 'This site is taking too long',
-    slowBody: "Maglev keeps trying for a little longer. You can also open it in Maglev's browser.",
+    slowBody: "VidBox keeps trying for a little longer. You can also open it in VidBox's browser.",
     playlistTitle: 'This link is a playlist',
     playlistBody: 'Choose which videos to download.',
-    tooLongBody: "Try again, or open it in Maglev's browser.",
+    tooLongBody: "Try again, or open it in VidBox's browser.",
     noSpaceTitle: 'Not enough space for this video',
     alreadyBody: "It's in Transfers.",
     /** A background job whose add the engine refused because the download folder can't be written. */
-    storageTitle: "Maglev can't save to your download folder",
+    storageTitle: "VidBox can't save to your download folder",
     storageBody: 'Pick the folder again in Storage settings.',
     openStorage: 'Open storage settings',
     show: 'Show',
@@ -1192,14 +1192,14 @@ export const quickShareCopy = {
     /** Under the title when Download right away is on but notifications are off, so the card opened. */
     needsNotifications: 'Download right away needs notifications. Turn them on in Settings.',
     upTo: (quality: string) => `Up to ${quality === '720p' ? '720p' : '1080p'}`,
-    postVideos: (n: number) => `This post has ${n} videos. Maglev saves the first.`,
+    postVideos: (n: number) => `This post has ${n} videos. VidBox saves the first.`,
     tooLong: (host: string) => `${host} took too long to answer`,
     freeUp: (size: string) => `Free up ${size} to download it.`,
     /** Error titles, banner style. The bodies are VIDEO_SITE_MESSAGES' wording. */
     errorTitles: {
-      SITE_NOT_SUPPORTED: 'No video Maglev can read here',
-      SITE_STREAM_ONLY: "Save this one from Maglev's browser",
-      SITE_NO_FORMAT: "Maglev can't save this video",
+      SITE_NOT_SUPPORTED: 'No video VidBox can read here',
+      SITE_STREAM_ONLY: "Save this one from VidBox's browser",
+      SITE_NO_FORMAT: "VidBox can't save this video",
       SITE_PROTECTED: 'This video is locked',
       SITE_UNAVAILABLE: "This video isn't available",
       SITE_NEEDS_LOGIN: 'Needs your account',
@@ -1207,7 +1207,7 @@ export const quickShareCopy = {
       SITE_BLOCKED_WITH_SIGN_IN: 'YouTube blocked it',
       SITE_RATE_LIMITED: 'Too many videos for now',
       SIGN_IN_PRIVATE: 'Private browsing is on',
-      SIGN_IN_BROWSER_UNSUPPORTED: "Can't use Maglev's browser",
+      SIGN_IN_BROWSER_UNSUPPORTED: "Can't use VidBox's browser",
       SIGN_IN_MISSING: 'Needs your account',
       /** `SIGN_IN_MISSING` from your cookies file. */
       SIGN_IN_MISSING_FILE: 'Not in your cookies file',
@@ -1234,7 +1234,7 @@ export const watchCopy = {
   title: 'Watches',
   rowTitle: 'Watches',
   rowValue: (n: number) => (n === 0 ? 'None' : n === 1 ? '1 title' : `${n} titles`),
-  intro: 'Maglev checks for new copies of a title in the background and tells you when one shows up.',
+  intro: 'VidBox checks for new copies of a title in the background and tells you when one shows up.',
   empty: 'You are not watching anything yet. Search for a title and tap Watch.',
   watchButton: 'Watch',
   watchHint: 'Watch this search',
@@ -1253,7 +1253,7 @@ export const watchCopy = {
   lastNew: (name: string) => `Last new: ${name}`,
   noneNew: 'Nothing new yet',
   every: 'Check every',
-  backgroundNote: 'Android decides the exact time, so a check can come later than you chose. It does not run after you force-stop Maglev, until you open it again.',
+  backgroundNote: 'Android decides the exact time, so a check can come later than you chose. It does not run after you force-stop VidBox, until you open it again.',
   riskyRow: 'Download from risky sources',
   riskyHint: 'Off: a new copy only on a source known for fakes or malware opens Search, where you see the warning.',
   riskyHintNoWarnings: 'Turn on "Warn about risky sources" in Settings, Search sources first.',
@@ -1278,37 +1278,37 @@ export const updateCopy = {
   },
   /** The newest release needs a newer Android than this phone has. */
   newerAndroid: (version: string, needs: string, stays: string, here: string) =>
-    `Maglev ${version} needs Android ${needs}. This phone stays on ${stays}, the last version for Android ${here}.`,
+    `VidBox ${version} needs Android ${needs}. This phone stays on ${stays}, the last version for Android ${here}.`,
   /** Settings > Updates: the manual check that reads GitHub's tags and digests, not the signed update information. */
   unsigned: {
     title: 'Check for updates another way',
-    subtitle: 'Use this only if the usual check fails. Maglev will ask first.',
+    subtitle: 'Use this only if the usual check fails. VidBox will ask first.',
     dialogTitle: 'Check without the signature?',
     dialogBody:
-      "Maglev normally offers only releases whose update information is signed. This check reads GitHub's release list instead. Maglev and Android still check that the file is ours and newer before it installs. It won't install on its own, and nothing it finds is remembered.",
+      "VidBox normally offers only releases whose update information is signed. This check reads GitHub's release list instead. VidBox and Android still check that the file is ours and newer before it installs. It won't install on its own, and nothing it finds is remembered.",
     confirm: 'Check GitHub',
     cancel: 'Cancel',
   },
-  available: (version: string) => `Maglev ${version} is available`,
+  available: (version: string) => `VidBox ${version} is available`,
   managedBy: (by: 'fdroid' | 'obtainium' | 'play' | 'accrescent' | 'store') =>
     by === 'accrescent'
       ? 'Updates come from Accrescent.'
       : by === 'store'
-        ? 'Updates come from the app store you installed Maglev from.'
+        ? 'Updates come from the app store you installed VidBox from.'
         : `Updates come from ${by === 'fdroid' ? 'F-Droid' : by === 'obtainium' ? 'Obtainium' : 'Google Play'}.`,
-  updatesRow: { title: 'Updates', autoCheck: 'Check automatically', autoCheckHint: 'Once a day, Maglev asks GitHub for the latest version.' },
+  updatesRow: { title: 'Updates', autoCheck: 'Check automatically', autoCheckHint: 'Once a day, VidBox asks GitHub for the latest version.' },
   modes: [
     { value: 'ask', title: 'Tell me', description: 'Get a notification when a new version is out.' },
     { value: 'download', title: 'Download on Wi-Fi, then ask', description: 'The file downloads on Wi-Fi. You choose when to install.' },
     { value: 'auto', title: 'Install automatically', description: 'Downloads on Wi-Fi, then installs when nothing is transferring.' },
   ],
   card: {
-    title: (version: string) => `Maglev ${version}`,
+    title: (version: string) => `VidBox ${version}`,
     whatsNew: "What's new",
     noNotes: 'No release notes.',
     download: 'Download',
     downloadSize: (size: string) => `Download · ${size}`,
-    unsigned: "Found without the update signature. Maglev still checks the file before it installs, and you'll confirm the install.",
+    unsigned: "Found without the update signature. VidBox still checks the file before it installs, and you'll confirm the install.",
     later: 'Later',
     openNetwork: 'Open network settings',
     skip: 'Skip this version',
@@ -1324,7 +1324,7 @@ export const updateCopy = {
     waitingForWifiRule: 'Waiting for Wi-Fi. Wi-Fi only is on in Settings → Network.',
     installing: 'Installing',
     confirm: 'Confirm on the screen Android shows.',
-    ready: (version: string) => `Maglev ${version} is ready`,
+    ready: (version: string) => `VidBox ${version} is ready`,
   },
   /** Two-sentence status lines on the card; they name the setting and the way out, so they run past the notice length. */
   blockedBy: {
@@ -1337,12 +1337,12 @@ export const updateCopy = {
     'size mismatch': 'The download was damaged.',
     'sha256 mismatch': 'The download was damaged.',
     'unreadable package': 'The download was damaged.',
-    'installed app unreadable': "Maglev couldn't read the installed app.",
-    'installed signer unreadable': "Maglev couldn't read the installed app.",
-    'not a release copy': "This copy of Maglev can't update itself. Install the release from GitHub.",
-    'wrong package': "It isn't a Maglev update.",
-    'different signer': "It wasn't signed by Maglev.",
-    'signer unreadable': "It wasn't signed by Maglev.",
+    'installed app unreadable': "VidBox couldn't read the installed app.",
+    'installed signer unreadable': "VidBox couldn't read the installed app.",
+    'not a release copy': "This copy of VidBox can't update itself. Install the release from GitHub.",
+    'wrong package': "It isn't a VidBox update.",
+    'different signer': "It wasn't signed by VidBox.",
+    'signer unreadable': "It wasn't signed by VidBox.",
     "versionCode not the manifest's": "It doesn't match the release that was announced.",
     "versionCode not the tag's": "It doesn't match the release that was announced.",
     pulled: 'This release was withdrawn.',
@@ -1353,9 +1353,9 @@ export const updateCopy = {
     'unexpected address': 'It came from an unexpected address.',
   } as Record<string, string>,
   notices: {
-    invalid: "This update didn't pass Maglev's checks, so it wasn't installed.",
-    needsPermission: 'To install updates, allow Maglev to install apps.',
-    restartWarning: 'Maglev restarts to finish. Downloads pick up where they left off.',
+    invalid: "This update didn't pass VidBox's checks, so it wasn't installed.",
+    needsPermission: 'To install updates, allow VidBox to install apps.',
+    restartWarning: 'VidBox restarts to finish. Downloads pick up where they left off.',
     downloadFailed: "Couldn't download the update. Try again.",
     blocked: "Can't download right now. Check your connection, then try again.",
     storageFull: "There isn't enough space for the update.",
@@ -1373,7 +1373,7 @@ export const updateCopy = {
   },
   /** A copy signed with another key than the releases: Android refuses every update over it. */
   foreign: {
-    body: "This copy of Maglev was built by someone else, so it can't update itself. Install the version from GitHub once, and updates work from then on.",
+    body: "This copy of VidBox was built by someone else, so it can't update itself. Install the version from GitHub once, and updates work from then on.",
     button: 'Open GitHub',
     devBuild: "This is a debug build, so it doesn't update itself.",
   },
@@ -1410,12 +1410,12 @@ export const listsCopy = {
   /** Sentences shown under a row. */
   hints: {
     autoUpdateSubtitle: 'Filter lists, search sources and trackers, once a day.',
-    rejected: "The list didn't pass Maglev's checks, so it wasn't used.",
+    rejected: "The list didn't pass VidBox's checks, so it wasn't used.",
     blocked: 'Your network settings block this download right now.',
   },
   providers: {
-    turnedOff: 'Turned off by Maglev',
-    turnedOffWithNote: (note: string) => `Turned off by Maglev. ${note}`,
+    turnedOff: 'Turned off by VidBox',
+    turnedOffWithNote: (note: string) => `Turned off by VidBox. ${note}`,
   },
   browser: {
     upToDate: 'The block list is already up to date.',
@@ -1455,7 +1455,7 @@ export const longNameCopy = {
 
 // region star prompt
 export const starCopy = {
-  title: 'Enjoying Maglev?',
+  title: 'Enjoying VidBox?',
   body: 'A star on GitHub helps other people find it.',
   star: 'Star on GitHub',
   notNow: 'Not now',
@@ -1467,7 +1467,7 @@ export const starCopy = {
 export const subtitleSettingsCopy = {
   languages: {
     title: 'Languages',
-    caption: 'Maglev looks for the first language on the list, then the next. Leave it empty to follow your phone.',
+    caption: 'VidBox looks for the first language on the list, then the next. Leave it empty to follow your phone.',
     yours: 'Your languages',
     all: 'All languages',
     search: 'Search languages',
@@ -1484,13 +1484,13 @@ export const subtitleSettingsCopy = {
   sources: {
     title: 'Subtitle sources',
     pageTitle: 'Subtitle sources',
-    caption: 'Maglev asks the sources you turn on when you tap Find subtitles.',
+    caption: 'VidBox asks the sources you turn on when you tap Find subtitles.',
     empty: 'No sources yet',
     emptyBody: 'Sources arrive with app and list updates.',
     on: (n: number) => `On · ${n}`,
     off: 'Off',
     nothingOn: 'Nothing is on. Turn on a source below.',
-    footer: "Maglev doesn't host any subtitles. Sources are third-party websites.",
+    footer: "VidBox doesn't host any subtitles. Sources are third-party websites.",
     listLine: (when: string) => `Source list: ${when}`,
     toggle: (name: string) => `Use ${name} for subtitles`,
     matchesBy: 'Finds subtitles',
@@ -1637,7 +1637,7 @@ export const networkCopy = {
     stripBatterySaver: 'Battery saver is on.',
     stripCharging: 'Boost mode runs only while charging.',
     stripDataSaver: 'Boost mode is off',
-    stripDataSaverLine: 'Data Saver is on for Maglev.',
+    stripDataSaverLine: 'Data Saver is on for VidBox.',
     stop: 'Stop',
     changeLimit: 'Change limit',
     openSettings: 'Open settings',
@@ -1707,8 +1707,8 @@ export const siteSheetCopy = {
  * filter engine never came. What was stopped, why in one plain sentence, and two ways out.
  */
 export const blockedPageCopy = {
-  siteTitle: 'Maglev stopped this site',
-  linkTitle: 'Maglev stopped this link',
+  siteTitle: 'VidBox stopped this site',
+  linkTitle: 'VidBox stopped this link',
   /** Lists of trackers: the page is a tracking link on the way somewhere else. */
   trackerBody: (host: string, list: string) => `This link goes through ${host}, which is on ${list}, a list of sites that track you.`,
   scamBody: (host: string, list: string) => `${host} is on ${list}, a list of sites known for scams and malware.`,
@@ -1718,7 +1718,7 @@ export const blockedPageCopy = {
   goBack: 'Go back',
   openAnyway: 'Open anyway',
   couldntStartTitle: "Blocking couldn't start",
-  couldntStartBody: "Maglev couldn't get ad blocking ready, so it didn't open this page without it.",
+  couldntStartBody: "VidBox couldn't get ad blocking ready, so it didn't open this page without it.",
   tryAgain: 'Try again',
 } as const;
 
@@ -1793,7 +1793,7 @@ export const PLAYLIST_COPY = {
   gone: "This list isn't here any more.",
   results: {
     added: 'Added',
-    duplicate: 'Already in Maglev',
+    duplicate: 'Already in VidBox',
     timeout: 'Took too long',
     no_space: 'Not added: storage full',
     stopped: 'Not added: you stopped',
@@ -1817,7 +1817,7 @@ export const PLAYLIST_COPY = {
   openJob: 'Open',
   jobWaiting: 'Waiting to start…',
   jobReading: 'Reading the video…',
-  jobAdding: 'Adding to Maglev',
+  jobAdding: 'Adding to VidBox',
   jobFailedTitle: "Couldn't add the video",
   /** On a job's banner while it waits, reads or adds: stops it. */
   cancelJob: 'Cancel',
@@ -1834,7 +1834,7 @@ export const signInCopy = {
   needsTitleShort: 'Needs your account',
   needsBody: (site: string) => `${site} only shows this video to people who are signed in.`,
   signInTo: (site: string) => `Sign in to ${site}`,
-  signInToCaption: "Opens Maglev's browser. Come back here when you're done.",
+  signInToCaption: "Opens VidBox's browser. Come back here when you're done.",
   tryWithAccount: 'Try again with my account',
   signedInTo: (site: string) => `Signed in to ${site}`,
   anotherAccount: 'Sign in with another account',
@@ -1869,14 +1869,14 @@ export const signInCopy = {
     SITE_RATE_LIMITED: 'YouTube is limiting your account for up to an hour.',
     SIGN_IN_PRIVATE: 'Private browsing is on.',
     SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again.',
-    SIGN_IN_BROWSER_UNSUPPORTED: "Maglev's browser can't share its sign-in on this phone.",
+    SIGN_IN_BROWSER_UNSUPPORTED: "VidBox's browser can't share its sign-in on this phone.",
   },
-  listStoppedNotSignedIn: (site: string) => `Maglev isn't signed in to ${site}.`,
+  listStoppedNotSignedIn: (site: string) => `VidBox isn't signed in to ${site}.`,
   settingsRow: 'Sites that use your account',
   settingsRowNone: 'None yet',
   settingsRowMore: (site: string, n: number) => `${site} and ${n} more`,
   pageIntro:
-    "When a video needs it, Maglev uses your account for that site only. It gives the downloader a copy of that site's sign-in for one download, then deletes the copy.",
+    "When a video needs it, VidBox uses your account for that site only. It gives the downloader a copy of that site's sign-in for one download, then deletes the copy.",
   /** The status word of a site's row (`SignInStatusWord`). */
   status: {
     signedIn: 'Signed in',
@@ -1889,21 +1889,21 @@ export const signInCopy = {
   addSite: 'Add a site',
   siteField: 'Site',
   add: 'Add',
-  siteBad: "That isn't a site Maglev can use your account on. Try something like youtube.com.",
+  siteBad: "That isn't a site VidBox can use your account on. Try something like youtube.com.",
   stopUsing: 'Stop using my account',
   removeTitle: (site: string) => `Stop using your account on ${site}?`,
   removeKeep: 'Stop, stay signed in',
   removeSignOut: 'Stop and sign out',
   cancel: 'Cancel',
-  removeSignOutCaption: (site: string) => `Also signs you out of ${site} in Maglev's browser.`,
-  removeSignOutCaptionGoogle: "Also signs you out of YouTube and Google (Gmail too) in Maglev's browser.",
+  removeSignOutCaption: (site: string) => `Also signs you out of ${site} in VidBox's browser.`,
+  removeSignOutCaptionGoogle: "Also signs you out of YouTube and Google (Gmail too) in VidBox's browser.",
   otherIntro:
-    "If a site won't let you sign in in Maglev's browser, you can bring your sign-in from a computer as a cookies file.",
+    "If a site won't let you sign in in VidBox's browser, you can bring your sign-in from a computer as a cookies file.",
   otherStep1: 'On a computer, sign in to the site in Chrome or Firefox.',
   otherStep2: 'Use a browser add-on that saves a "cookies.txt" file.',
   otherStep3: 'Send the file to your phone and tap Import here.',
   importRow: 'Import a cookies file',
-  importCaption: 'Maglev keeps it encrypted on this phone and never backs it up.',
+  importCaption: 'VidBox keeps it encrypted on this phone and never backs it up.',
   fileRow: 'Cookies file',
   /** `list` is up to three sites joined with commas and "and", then "and {n} more"; `date` is the short date (2 Dec). */
   fileCovers: (list: string, date: string) => `Covers ${list}. Imported ${date}.`,
@@ -1911,13 +1911,13 @@ export const signInCopy = {
   imported: (n: number) => `Imported cookies for ${n} ${n === 1 ? 'site' : 'sites'}.`,
   /** The inline line under Import, by the code Kotlin answered. */
   importErrors: {
-    COOKIES_FILE_UNREADABLE: "Maglev couldn't open that file.",
+    COOKIES_FILE_UNREADABLE: "VidBox couldn't open that file.",
     COOKIES_FILE_TOO_BIG: 'That file is too big for a cookies file.',
     COOKIES_FILE_JSON: 'This is a JSON cookies file. Export it as cookies.txt (Netscape format) instead.',
     COOKIES_FILE_NOT_NETSCAPE: "This isn't a cookies.txt file. Export it in Netscape format.",
-    COOKIES_FILE_EMPTY: 'That file has no cookies Maglev can use. They may have run out.',
+    COOKIES_FILE_EMPTY: 'That file has no cookies VidBox can use. They may have run out.',
     /** The engine could not save a good file just now, or answered a code this screen doesn't know. */
-    SAVE_FAILED: "Maglev couldn't save it just now. Try again.",
+    SAVE_FAILED: "VidBox couldn't save it just now. Try again.",
   },
   replace: 'Replace',
   removeFile: 'Remove',
@@ -1925,7 +1925,7 @@ export const signInCopy = {
     'For YouTube, export from a private window: sign in, go to youtube.com/robots.txt in the same tab, export, then close the window. Otherwise YouTube signs the copy out.',
   privateOffTitle: 'Turn off private browsing?',
   privateOffBody:
-    "On this phone, turning it off signs you out of every site in Maglev's browser. You'll need to sign in again to use your account.",
+    "On this phone, turning it off signs you out of every site in VidBox's browser. You'll need to sign in again to use your account.",
   privateOffYes: 'Turn off and sign out',
   privateOffNo: 'Keep it on',
   /** A title by code, for the screens (the card's shorter ones are `quickShareCopy.video.errorTitles`). */
@@ -1935,7 +1935,7 @@ export const signInCopy = {
     SITE_BLOCKED_WITH_SIGN_IN: 'YouTube blocked it',
     SITE_RATE_LIMITED: 'Too many videos for now',
     SIGN_IN_PRIVATE: 'Private browsing is on',
-    SIGN_IN_BROWSER_UNSUPPORTED: "Can't use Maglev's browser",
+    SIGN_IN_BROWSER_UNSUPPORTED: "Can't use VidBox's browser",
     SIGN_IN_MISSING: 'This video needs your account',
     SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again',
     SIGN_IN_UNAVAILABLE: "Couldn't use your account",
@@ -1967,7 +1967,7 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SIGN_IN_MISSING':
       return signInCopy.needsTitle;
     case 'SITE_PROTECTED':
-      return "Maglev can't save this video";
+      return "VidBox can't save this video";
     case 'SITE_UPCOMING':
     case 'STREAM_LIVE':
       return "This video isn't ready yet";
@@ -1980,7 +1980,7 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SITE_NO_FORMAT':
     case 'SITE_STREAM_ONLY':
     case 'SITE_NOT_SUPPORTED':
-      return "Maglev can't save this one yet";
+      return "VidBox can't save this one yet";
     case 'VIDEO_SITES_OUTDATED':
     case 'OUTDATED':
       return 'Video support needs an update';
@@ -2013,7 +2013,7 @@ export const RELINK = {
   pasteLabel: 'Paste',
   notALink: "That isn't a link.",
   clipboardEmpty: 'Your clipboard is empty.',
-  waitingBanner: (name: string) => `Tap the file you want. Maglev will use its link for ${name}.`,
+  waitingBanner: (name: string) => `Tap the file you want. VidBox will use its link for ${name}.`,
   useForThis: 'Use this link for this download',
   heldWifi: 'Waits until Wi-Fi only allows downloads.',
   heldVpn: 'Waits until VPN only allows downloads.',
@@ -2023,7 +2023,7 @@ export const RELINK = {
   choiceBody: 'Keep the old link, or start over from 0 with this one. Starting over deletes what this download has so far.',
   differentFile: 'That link is a different file.',
   failed: "Couldn't use that link.",
-  blocked: "Maglev can't check a link while your Wi-Fi-only or VPN setting blocks downloads. Try again on Wi-Fi, or change it in Settings.",
+  blocked: "VidBox can't check a link while your Wi-Fi-only or VPN setting blocks downloads. Try again on Wi-Fi, or change it in Settings.",
 } as const;
 
 /** Settings › Video sites: "When you share a link", the first card on the page. */
@@ -2035,7 +2035,7 @@ export const videoSitesCopy = {
     captionCard: 'The card shows what you shared. Pick a quality or tap Download.',
     captionDownload: 'Video links start downloading with the settings below. A playlist still opens the card.',
     captionAsk: 'Video quality is set to Ask each time, so video links still open the card. Pick a quality below to skip it.',
-    captionNoNotifications: "Maglev needs notifications to tell you when a download can't start, so the card still opens.",
+    captionNoNotifications: "VidBox needs notifications to tell you when a download can't start, so the card still opens.",
     turnOnNotifications: 'Turn on notifications',
   },
 } as const;
@@ -2043,12 +2043,12 @@ export const videoSitesCopy = {
 /** Needs your choice when a bigger file with the same name is already in the torrent's folder. Adding it there would cut that file short. */
 export const longerFileCopy = {
   title: 'A file with the same name is already here and is bigger than this one.',
-  body: "Maglev left it alone, so nothing in it is lost. Pick a different folder for this download.",
+  body: "VidBox left it alone, so nothing in it is lost. Pick a different folder for this download.",
 } as const;
 
 /**
  * The sheets for files that are already in the folder: a torrent's files from another app, files that were there and
- * don't match, files Maglev can't use, and the file-link and video versions. One idea per sheet: a short title, at most
+ * don't match, files VidBox can't use, and the file-link and video versions. One idea per sheet: a short title, at most
  * one line, short buttons that say what happens, anything more behind Details. No "provider", "hash", "piece" or "SAF".
  */
 export const existingFilesCopy = {
@@ -2057,8 +2057,8 @@ export const existingFilesCopy = {
   filesHere: {
     title: (n: number) => (n === 1 ? '1 file already here' : `${n} files already here`),
     // Both sentences stay true whoever saved the files: nothing differing is ever changed without asking.
-    detailsContinue: 'Another app saved them. Android will ask you to open this folder for Maglev. Files that differ are never changed without asking.',
-    detailsNoAccess: "Another app saved them, so Maglev can't open them. A new folder keeps them as they are.",
+    detailsContinue: 'Another app saved them. Android will ask you to open this folder for VidBox. Files that differ are never changed without asking.',
+    detailsNoAccess: "Another app saved them, so VidBox can't open them. A new folder keeps them as they are.",
     // The picker gave a folder that doesn't hold the torrent's folder: it opens again, and this says which to pick.
     pickFolder: (name: string) => `Pick ${name}.`,
     // Continue couldn't start the copy at all.
@@ -2067,8 +2067,8 @@ export const existingFilesCopy = {
   differ: {
     title: (n: number) => (n === 1 ? '1 file is different' : `${n} files are different`),
     more: (n: number) => `and ${n} more`,
-    // Another app made the file again while Maglev swapped its copy in, so Maglev's copy was saved under a new name.
-    keptAside: (names: string) => `Maglev's copy is saved as ${names}`,
+    // Another app made the file again while VidBox swapped its copy in, so VidBox's copy was saved under a new name.
+    keptAside: (names: string) => `VidBox's copy is saved as ${names}`,
   },
   cantUse: {
     title: "Can't use these files",
@@ -2102,7 +2102,7 @@ export const existingFilesCopy = {
 /** Audio defaults (Settings › Video sites) and the Audio section of Download options. Codec names stay; nothing else is jargon. */
 export const audioCopy = {
   qualityLabel: 'Audio quality',
-  qualityCaption: 'Maglev takes this bitrate, or the closest one below it.',
+  qualityCaption: 'VidBox takes this bitrate, or the closest one below it.',
   qualities: {
     best: 'Best',
     '160': 'Up to 160 kbps',
@@ -2128,7 +2128,7 @@ export const audioCopy = {
   mp3Above: (kbps: number) => `Higher than the source (${kbps} kbps): bigger, not better`,
 } as const;
 
-/** Download notifications: the menu row that gives one download its own notification, and Stop Maglev (the row in Settings and in the Transfers menu, and its confirmation). */
+/** Download notifications: the menu row that gives one download its own notification, and Stop VidBox (the row in Settings and in the Transfers menu, and its confirmation). */
 export const notificationsCopy = {
   downloadsTitle: 'Downloads in notifications',
   summaryTitle: 'One summary',
@@ -2139,12 +2139,12 @@ export const notificationsCopy = {
   bigBody: 'Downloads over 1 GB get their own notification.',
   followTitle: 'Show in notifications',
   followBody: "Gets its own notification until it's done.",
-  stopTitle: 'Stop Maglev',
-  stopBody: 'Stops every download and closes Maglev.',
-  stopConfirmTitle: 'Stop Maglev?',
-  stopConfirmBody: 'Downloads stay stopped until you open Maglev again.',
+  stopTitle: 'Stop VidBox',
+  stopBody: 'Stops every download and closes VidBox.',
+  stopConfirmTitle: 'Stop VidBox?',
+  stopConfirmBody: 'Downloads stay stopped until you open VidBox again.',
   stopConfirmAction: 'Stop',
-  stopFailed: "Couldn't stop Maglev. Try again.",
+  stopFailed: "Couldn't stop VidBox. Try again.",
   stopRetry: 'Try again',
 } as const;
 
@@ -2162,7 +2162,7 @@ export const copiedCopy = {
   code: (word: string) => `${word} copied`,
 };
 
-/** The line under the Add a link field: what Maglev recognised, before the person taps anything. */
+/** The line under the Add a link field: what VidBox recognised, before the person taps anything. */
 export const recognisedCopy = {
   line: (what: string) => `Recognised: ${what}`,
   /** A video page: "YouTube video". Posts and songs are named by the site's own word. */
@@ -2190,7 +2190,7 @@ export const existingFile = {
   /** The card's status line, and its one button. */
   status: 'Already here · choose',
   choose: 'Choose',
-  /** Keep file on a file Maglev can't open adds nothing to Transfers; this says so. */
+  /** Keep file on a file VidBox can't open adds nothing to Transfers; this says so. */
   keptNotice: 'Kept the file already there.',
   failed: "Couldn't do that. Try again.",
   notNow: 'Not now',
@@ -2202,8 +2202,8 @@ export const existingFile = {
     /** What the check found, in the closed Details row. */
     detailsLink: 'Same size as the link, and samples of it match. Download again saves a copy under a new name.',
     detailsVideo: 'Same length and picture size as this video. Download again saves a copy under a new name.',
-    detailsOther: "Another app saved it, so Maglev can't check it. Download again saves a copy under a new name.",
-    detailsOwn: "Maglev couldn't check it. Download again saves a copy under a new name.",
+    detailsOther: "Another app saved it, so VidBox can't check it. Download again saves a copy under a new name.",
+    detailsOwn: "VidBox couldn't check it. Download again saves a copy under a new name.",
   },
   part: {
     title: 'Part already here',
@@ -2212,9 +2212,9 @@ export const existingFile = {
     picture: 'Picture',
     sound: 'Sound',
     whole: 'Downloaded',
-    details: 'Maglev saved this part earlier. Start over deletes it and downloads again.',
+    details: 'VidBox saved this part earlier. Start over deletes it and downloads again.',
     // Another downloader's shorter file of the same name: Continue takes it over once the folder is allowed.
-    detailsOther: 'Another app saved it. Android will ask you to open this folder for Maglev. Start over saves a copy under a new name.',
+    detailsOther: 'Another app saved it. Android will ask you to open this folder for VidBox. Start over saves a copy under a new name.',
   },
   details: 'Details',
   percent: (n: number) => `${n}%`,

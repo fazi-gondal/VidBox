@@ -63,7 +63,7 @@ object VideoNotices {
 
     /** Opens [route] in the app through the one-shot store, like every other notification tap. */
     private fun open(c: Context, route: String, code: Int): PendingIntent = PendingIntent.getActivity(
-        c, code, ShareHandoff.routeIntent(c, "maglev://$route"),
+        c, code, ShareHandoff.routeIntent(c, "vidbox://$route"),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

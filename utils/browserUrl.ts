@@ -198,8 +198,8 @@ export function noticeAllowed(lastAt: number, now: number, gapMs = 5000): boolea
 
 /**
  * expo-router hands `redirectSystemPath` the FULL url for a custom-scheme link
- * (`maglev://browser?url=...`, see expo-router build/getLinkingConfig.js ~L90 and link/linking.js ~L155),
- * not a bare route. Strips `maglev://` and `maglev:///` so route matching sees `/browser?...`.
+ * (`vidbox://browser?url=...`, see expo-router build/getLinkingConfig.js ~L90 and link/linking.js ~L155),
+ * not a bare route. Strips `vidbox://` and `vidbox:///` so route matching sees `/browser?...`.
  * Other strings (magnet:, https:, file:, content:, plain paths) are returned unchanged.
  */
 export function appPath(path: string): string {
@@ -209,7 +209,7 @@ export function appPath(path: string): string {
 }
 
 /**
- * `maglev://browser?url=` arrives as a router path. It opens that http(s) page in a new tab, like any browser
+ * `vidbox://browser?url=` arrives as a router path. It opens that http(s) page in a new tab, like any browser
  * opening a link, so "Find videos on this page" must load
  * the page, not a blank tab with the address filled in). Only `url` is read; every other parameter is dropped.
  * Returns null when the path is not the browser route.

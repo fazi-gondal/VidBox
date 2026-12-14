@@ -38,7 +38,7 @@ object AppUpdater {
      */
     private const val GITHUB_HOST = "github.com"
     private const val GITHUB_CONTENT_SUFFIX = ".githubusercontent.com"
-    private const val PACKAGE = "com.maglev"
+    private const val PACKAGE = "com.vidbox"
     /** GitHub refuses release files of 2 GiB or more; no update can be larger. There is no lower fixed cap. */
     private const val MAX_BYTES = 2048L * 1024 * 1024
     /** Room for the APK, the session's copy of it, and the installed app. */

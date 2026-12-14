@@ -281,7 +281,7 @@ export function watchNotificationText(w: Watch, r: MergedResult, risk: RiskHandl
 }
 
 export function openUrl(w: Pick<Watch, 'query' | 'category'>): string {
-  return `maglev://search?q=${encodeURIComponent(w.query)}&c=${w.category}`;
+  return `vidbox://search?q=${encodeURIComponent(w.query)}&c=${w.category}`;
 }
 
 /**
@@ -292,7 +292,7 @@ export function openUrl(w: Pick<Watch, 'query' | 'category'>): string {
 export function downloadUrl(r: Pick<MergedResult, 'magnet'>, riskyIds?: readonly string[] | null): string | undefined {
   if (!/^magnet:\?/i.test(r.magnet ?? '')) return undefined;
   const risky = riskyIds && riskyIds.length > 0 ? `&risky=${encodeURIComponent(riskyIds.join(','))}` : '';
-  return `maglev://add-torrent?source=${encodeURIComponent(r.magnet)}${risky}`;
+  return `vidbox://add-torrent?source=${encodeURIComponent(r.magnet)}${risky}`;
 }
 
 /** What a watch needs to judge a copy the way Search does. Built from the search prefs for each background run. */

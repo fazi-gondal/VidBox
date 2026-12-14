@@ -366,10 +366,10 @@ export default function AddDownloadScreen() {
     setPhase('error');
   }, [submit]);
 
-  // The `url` or `source` param (a share, a maglev:// link, or another screen) fills the field.
+  // The `url` or `source` param (a share, a vidbox:// link, or another screen) fills the field.
   // Only a share (`from=share`, set by app/+native-intent.tsx and stripped from every outside link)
   // or the Add torrent hand-off (`from=add-torrent`) checks the link at once. Anything else waits for a tap, so a web page or app cannot make the
-  // phone fetch a link by opening maglev://add-download.
+  // phone fetch a link by opening vidbox://add-download.
   const lastIncoming = useRef<string | null>(null);
   useEffect(() => {
     const raw = params.url || params.source;
@@ -398,7 +398,7 @@ export default function AddDownloadScreen() {
     }
     setText(clean);
     // The share card records the link it opens this screen with. If Android confirms it, this was a real share
-    // whose `from` marker did not survive, so read it now. An outside maglev:// link has no record and waits.
+    // whose `from` marker did not survive, so read it now. An outside vidbox:// link has no record and waits.
     if (typeof params.url === 'string') {
       void consumeTrustedShare(incoming).then((trusted) => {
         if (trusted && lastIncoming.current === incoming) void submit(clean);

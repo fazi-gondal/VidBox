@@ -261,7 +261,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     // What the user typed in the address bar (the url prop and loadUrl). Only those may open blocked or LAN pages.
     private var typedUrl: String? = null
     private var typedHost: String? = null
-    // Where the url prop came from: "link" (a maglev:// deep link or the card) loads through the link-tap refusals and is never typed.
+    // Where the url prop came from: "link" (a vidbox:// deep link or the card) loads through the link-tap refusals and is never typed.
     private var urlFromLink = false
     // The tab this view shows (prop tabId), '' when unknown. Its page state is saved in TabStates when the view
     // is destroyed and restored instead of the first load when the tab wakes. restoreTried: only before the first load.
@@ -931,7 +931,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     }
 
     /**
-     * A deep link or card URL (maglev://browser?url=). It is not typed, so it gets the same
+     * A deep link or card URL (vidbox://browser?url=). It is not typed, so it gets the same
      * main-frame refusals as a link tap (mainFrameRefusal: scheme, ad-blocked host, LAN host) and the refusal
      * notice (onRefused). Any earlier typed allowance of this view is dropped first.
      */

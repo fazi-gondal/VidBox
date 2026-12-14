@@ -219,7 +219,7 @@ function decodeKey(k: string): string {
 
 /**
  * Drops every `signIn…` query parameter from a route or URL that came from outside, except `signInTicket` (a ticket only
- * Kotlin can issue: a web page can send a `maglev://` link but can't make one, so it can't open the sign-in tab).
+ * Kotlin can issue: a web page can send a `vidbox://` link but can't make one, so it can't open the sign-in tab).
  * Keys are compared after decoding, so `%73ignInFor` goes too.
  */
 export function stripSignInParams(path: string): string {

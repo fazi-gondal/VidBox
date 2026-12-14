@@ -1,6 +1,6 @@
 {
-  "name": "maglev",
-  "version": "1.5.0",
+  "name": "vidbox",
+  "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",

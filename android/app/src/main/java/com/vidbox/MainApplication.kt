@@ -1,4 +1,4 @@
-package com.maglev
+package com.vidbox
 import com.facebook.react.common.assets.ReactFontManager
 
 import android.app.Application

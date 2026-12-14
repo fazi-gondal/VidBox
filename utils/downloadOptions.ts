@@ -160,7 +160,7 @@ export function splitSubtitles(all: readonly VideoSiteSubtitle[]): { own: VideoS
   return { own: all.filter((s) => !s.auto), auto: all.filter((s) => s.auto) };
 }
 
-/** `maglev://download-options?url=&holder=&since=` as the router path. The holder is the read the Quick card handed over, `since` when it began (epoch ms). */
+/** `vidbox://download-options?url=&holder=&since=` as the router path. The holder is the read the Quick card handed over, `since` when it began (epoch ms). */
 export const OPTIONS_COPY = {
   title: 'Download options',
   reading: 'Reading the video…',

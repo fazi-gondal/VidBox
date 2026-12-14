@@ -687,7 +687,7 @@ class MaglevEngineModule : Module() {
     /** Site checks: trusted shares and the WebView cookie jar. */
     private fun ModuleDefinitionBuilder.siteCheckFunctions() {
         // True once if the quick share card just handed the app exactly this link (see TrustedShare), so the add screen
-        // can read a shared link without a tap while an outside maglev:// link still waits.
+        // can read a shared link without a tap while an outside vidbox:// link still waits.
         AsyncFunction("consumeTrustedShare") { url: String, promise: Promise ->
             promise.resolve(TrustedShare.consume(url))
         }

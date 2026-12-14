@@ -124,11 +124,11 @@ for (const variant of [undefined, '', 'release']) {
 const saved = { v: process.env.MAGLEV_APP_VARIANT, l: process.env.MAGLEV_DEBUG_LEVEL };
 process.env.MAGLEV_APP_VARIANT = 'release';
 process.env.MAGLEV_DEBUG_LEVEL = 'trace';
-const releaseConfig = { name: 'Maglev' };
+const releaseConfig = { name: 'VidBox' };
 assert.strictEqual(withPrBuild(releaseConfig), releaseConfig, 'a release build is not touched');
-assert(!releaseConfig.mods && releaseConfig.name === 'Maglev');
+assert(!releaseConfig.mods && releaseConfig.name === 'VidBox');
 process.env.MAGLEV_APP_VARIANT = 'pr';
-assert(withPrBuild({ name: 'Maglev' }).name === 'Maglev PR', 'a pull request build is renamed');
+assert(withPrBuild({ name: 'VidBox' }).name === 'VidBox PR', 'a pull request build is renamed');
 for (const [k, v] of [['MAGLEV_APP_VARIANT', saved.v], ['MAGLEV_DEBUG_LEVEL', saved.l]]) {
   if (v === undefined) delete process.env[k];
   else process.env[k] = v;

@@ -4,7 +4,7 @@ import android.os.SystemClock
 
 /**
  * Remembers the one link the quick share card is about to hand to the app, so the add screen can tell a real share
- * from a maglev://add-download link that a web page or another app opened. Only this process can set it, and a link
+ * from a vidbox://add-download link that a web page or another app opened. Only this process can set it, and a link
  * can be taken once, within [WINDOW_MS] of being recorded.
  */
 object TrustedShare {

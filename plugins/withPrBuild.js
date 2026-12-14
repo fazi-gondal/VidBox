@@ -100,7 +100,7 @@ function withPrBuild(config) {
   if (!isPrBuild()) return config;
   const { withAppBuildGradle, withAndroidManifest } = require('expo/config-plugins');
   // Expo writes app_name (the launcher label, also used by the icon aliases) from config.name.
-  if (!String(config.name || '').endsWith(NAME_SUFFIX)) config.name = `${config.name || 'Maglev'}${NAME_SUFFIX}`;
+  if (!String(config.name || '').endsWith(NAME_SUFFIX)) config.name = `${config.name || 'VidBox'}${NAME_SUFFIX}`;
   config = withAppBuildGradle(config, (c) => {
     c.modResults.contents = applyPrSuffix(c.modResults.contents);
     return c;

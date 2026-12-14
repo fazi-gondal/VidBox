@@ -4,7 +4,7 @@
 // VIEW. The share, magnet and .torrent intent filters are declared in app.json for MainActivity, then moved to the
 // quick share card by applyQuickShareManifest below. Several sources are packed as maglev://share?u=...&u=...
 // Android docs: https://developer.android.com/training/sharing/receive
-const PACKAGE = 'com.maglev';
+const PACKAGE = 'com.vidbox';
 const MARKER = 'MaglevShareIntent.rewrite';
 
 const KOTLIN = `package ${PACKAGE}
@@ -33,7 +33,7 @@ object MaglevShareIntent {
         intent.data = if (sources.size == 1) {
             Uri.parse(sources[0])
         } else {
-            Uri.parse("maglev://share?" + sources.joinToString("&") { "u=" + Uri.encode(it) })
+            Uri.parse("vidbox://share?" + sources.joinToString("&") { "u=" + Uri.encode(it) })
         }
     }
 
@@ -77,11 +77,11 @@ function applyMainActivity(src) {
 // --- Quick share ---
 const QUICK_ACTIVITY = 'com.maglev.engine.share.QuickShareActivity';
 /** Fully qualified, like the app icon aliases, so the PR and beta builds (another applicationId) resolve the same class. */
-const OPEN_WEB_LINK = 'com.maglev.OpenWebLink';
+const OPEN_WEB_LINK = 'com.vidbox.OpenWebLink';
 const A = 'android.intent.action.';
 const C = 'android.intent.category.';
 /** Shown in the text-selection menu (per-filter label: https://developer.android.com/guide/topics/manifest/intent-filter-element#label). */
-const PROCESS_TEXT_LABEL = 'Download with Maglev';
+const PROCESS_TEXT_LABEL = 'Download with VidBox';
 const TORRENT_TYPES = ['application/x-bittorrent', 'application/x-torrent'];
 /**
  * Types a browser can attach to an http(s) VIEW when it hands a download to another app. A filter with a mime type

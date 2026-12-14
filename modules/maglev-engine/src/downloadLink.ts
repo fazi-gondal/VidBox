@@ -84,7 +84,7 @@ function decodeKey(s: string): string {
 /**
  * Removes every `from` query parameter (compared after decoding, so `%66rom=share` goes too) from a route
  * or URL. The share handler is the only code that may add `from=share`; anything arriving from outside
- * (a `maglev://` link) passes through this first, so it cannot claim to be a share.
+ * (a `vidbox://` link) passes through this first, so it cannot claim to be a share.
  */
 export function stripShareMarker(path: string): string {
   const s = path ?? '';

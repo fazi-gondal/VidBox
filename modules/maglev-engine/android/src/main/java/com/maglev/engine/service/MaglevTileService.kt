@@ -51,9 +51,9 @@ class MaglevTileService : TileService() {
     }
 
     private fun openApp() {
-        // maglev://from/tile opens Transfers and counts as a non-plain launch (no new-feature dialog). It reaches the app
+        // vidbox://from/tile opens Transfers and counts as a non-plain launch (no new-feature dialog). It reaches the app
         // through the one-shot store, so it is never the start intent of the task.
-        val launch = ShareHandoff.routeIntent(this, "maglev://from/tile")
+        val launch = ShareHandoff.routeIntent(this, "vidbox://from/tile")
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE))
         } else {

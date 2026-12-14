@@ -23,7 +23,7 @@ object ShareHandoff {
     /** While the app runs a share is taken at once, so anything older than this is not what the user just did. */
     const val WARM_MAX_AGE_MS = 60 * 1000L
 
-    /** Extra on the card's intent: open this maglev:// route in the app through the store (see [routeIntent]). */
+    /** Extra on the card's intent: open this vidbox:// route in the app through the store (see [routeIntent]). */
     const val EXTRA_OPEN_ROUTE = "com.maglev.engine.share.OPEN_ROUTE"
 
     /** Most files one hand-off keeps. */
@@ -42,9 +42,9 @@ object ShareHandoff {
     /**
      * The routes Maglev's own taps may open through the card. The card is exported, so nothing else is accepted.
      * `browser?url=` is a video job's "Open in Maglev's browser"; any app can already open that route in the app itself
-     * (the maglev:// scheme), and the app sends it through the same refusals a tapped link gets.
+     * (the vidbox:// scheme), and the app sends it through the same refusals a tapped link gets.
      */
-    private val ROUTES = Regex("^maglev://(from/(tile|notification)|free-space|settings/(updates|storage)|torrent/[^/?#\\s]+|debrid/[^/?#\\s]+|(add-torrent|search|choose-videos|download-options|browser)\\?\\S*)$")
+    private val ROUTES = Regex("^vidbox://(from/(tile|notification)|free-space|settings/(updates|storage)|torrent/[^/?#\\s]+|debrid/[^/?#\\s]+|(add-torrent|search|choose-videos|download-options|browser)\\?\\S*)$")
 
     private val lock = Any()
 

@@ -1,4 +1,4 @@
-package com.maglev
+package com.vidbox
 
 import android.content.Intent
 import android.net.Uri
@@ -24,7 +24,7 @@ object MaglevShareIntent {
         intent.data = if (sources.size == 1) {
             Uri.parse(sources[0])
         } else {
-            Uri.parse("maglev://share?" + sources.joinToString("&") { "u=" + Uri.encode(it) })
+            Uri.parse("vidbox://share?" + sources.joinToString("&") { "u=" + Uri.encode(it) })
         }
     }
 

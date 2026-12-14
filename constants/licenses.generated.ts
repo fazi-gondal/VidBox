@@ -49,7 +49,7 @@ export const LICENSES: readonly LicenseRow[] = [
   { name: "HaGeZi's Multi Pro domain list", version: "daily", license: "GPL-3.0", url: "https://github.com/hagezi/dns-blocklists" },
   { name: "io.github.junkfood02.youtubedl-android:library", version: "0.18.1", license: "GPL-3.0", url: "https://github.com/JunkFood02/youtubedl-android" },
   { name: "jni", version: "0.21.1", license: "MIT OR Apache-2.0", url: "https://crates.io/crates/jni" },
-  { name: "LAME", version: "4.0", license: "LGPL-2.0-or-later, via mp3lame-sys (LGPL-3.0)", url: "https://github.com/Kaos599/Maglev/tree/main/assets/licenses" },
+  { name: "LAME", version: "4.0", license: "LGPL-2.0-or-later, via mp3lame-sys (LGPL-3.0)", url: "https://github.com/Kaos599/VidBox/tree/main/assets/licenses" },
   { name: "libc", version: "0.2.191", license: "MIT OR Apache-2.0", url: "https://crates.io/crates/libc" },
   { name: "librqbit", version: "9.1.0", license: "Apache-2.0", url: "https://github.com/ikatson/rqbit" },
   { name: "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version: "1.9.23", license: "Apache-2.0", url: "https://github.com/JetBrains/kotlin" },

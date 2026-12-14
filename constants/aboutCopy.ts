@@ -7,17 +7,17 @@ export const KOFI_URL = 'https://ko-fi.com/kaos599';
 export const REDDIT_URL = 'https://www.reddit.com/r/MaglevDownloader/';
 export const UPI_ID = 'dayal.28@superyes';
 // The UPI ID stays literal: its @ must not be escaped. Name and note are escaped. No amount, so the payer chooses it.
-export const UPI_URL = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent('Maglev')}&tn=${encodeURIComponent('Maglev tip')}&cu=INR`;
+export const UPI_URL = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent('VidBox')}&tn=${encodeURIComponent('VidBox tip')}&cu=INR`;
 
 export const aboutExtrasCopy = {
   tagline: 'Downloads almost any link: videos, files, magnets and torrents.',
   licence: { title: 'Open-source licence', value: 'GPL-3.0', hint: 'Opens the licence page' },
-  reddit: { title: 'Reddit community', subtitle: 'r/MaglevDownloader', hint: 'Opens the Maglev community on Reddit' },
+  reddit: { title: 'Reddit community', subtitle: 'r/MaglevDownloader', hint: 'Opens the VidBox community on Reddit' },
   releaseNotes: 'Release notes',
   releaseNotesFor: (version: string) => `Release notes for ${version}`,
   licences: {
     title: 'Licences',
-    intro: 'Maglev is free software under the GNU General Public License v3.0.',
+    intro: 'VidBox is free software under the GNU General Public License v3.0.',
     read: 'Read the licence',
     readHint: 'Opens the licence text on GitHub',
     builtWith: 'Built with',
@@ -38,10 +38,10 @@ export const aboutExtrasCopy = {
   },
   support: {
     // The row on the About list.
-    row: { title: 'Support Maglev', subtitle: 'Help keep it free and ad-free', hint: 'Opens the ways to support Maglev' },
-    sheetTitle: 'Support Maglev',
+    row: { title: 'Support VidBox', subtitle: 'Help keep it free and ad-free', hint: 'Opens the ways to support VidBox' },
+    sheetTitle: 'Support VidBox',
     intro:
-      'Maglev is free and open source, with no ads and no paid version. Support pays for the time that goes into fixing bugs, testing on real phones and building what people ask for.',
+      'VidBox is free and open source, with no ads and no paid version. Support pays for the time that goes into fixing bugs, testing on real phones and building what people ask for.',
     sponsors: {
       title: 'GitHub Sponsors',
       subtitle: 'Monthly or one-time',
@@ -73,18 +73,18 @@ export const aboutExtrasCopy = {
     },
     ticket: {
       top: 'FREE · NO ADS · OPEN SOURCE',
-      title: 'Enjoying Maglev? Support it',
+      title: 'Enjoying VidBox? Support it',
       body: 'GitHub Sponsors, Ko-fi or UPI. Every bit keeps it going.',
       stub: 'TIP',
-      label: 'Enjoying Maglev? Support it',
+      label: 'Enjoying VidBox? Support it',
       hint: 'Opens the support options',
     },
   },
   carousel: {
     region: 'Promotions, 2 items',
     slide: (n: number, total: number, name: string) => `${n} of ${total}: ${name}`,
-    starName: 'Give Maglev a star on GitHub',
-    supportName: 'Support Maglev',
+    starName: 'Give VidBox a star on GitHub',
+    supportName: 'Support VidBox',
     indicator: (n: number, total: number) => `Promotions, ticket ${n} of ${total}`,
     position: (n: number, total: number) => `${n} of ${total}`,
   },

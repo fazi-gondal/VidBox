@@ -13,11 +13,11 @@ export const filterListsCopy = {
     'ubo-badware': { name: 'uBlock Origin badware', line: 'Sites known for scams and malware.' },
     'ubo-unbreak': { name: 'uBlock Origin unbreak', line: 'Lets through what sites need to work.' },
     'ubo-quick-fixes': { name: 'uBlock Origin quick fixes', line: 'Fixes for sites the other lists break, often the same day.' },
-    'maglev-fixes': { name: 'Maglev fixes', line: 'Sign-in pop-ups and "open in app" banners other lists miss.' },
+    'maglev-fixes': { name: 'VidBox fixes', line: 'Sign-in pop-ups and "open in app" banners other lists miss.' },
     'hagezi-pro': { name: 'HaGeZi Pro: trackers and telemetry', line: 'Tracking, telemetry and ad servers that DNS blockers catch.' },
     stevenblack: { name: 'StevenBlack hosts', line: 'A large list of ad and malware addresses.' },
   } as Record<string, { name: string; line: string }>,
-  /** The groups of uBlock Origin's catalog, in its order after Maglev's own lists. */
+  /** The groups of uBlock Origin's catalog, in its order after VidBox's own lists. */
   groups: {
     builtIn: 'Built in',
     ads: 'Ads',
@@ -41,7 +41,7 @@ export const filterListsCopy = {
   /** The line under the title. */
   status: {
     ready: (n: number, auto: boolean) =>
-      `${n} ${n === 1 ? 'list' : 'lists'} on.${auto ? " Maglev checks for new versions once a day on Wi-Fi, even when it's closed." : ''}`,
+      `${n} ${n === 1 ? 'list' : 'lists'} on.${auto ? " VidBox checks for new versions once a day on Wi-Fi, even when it's closed." : ''}`,
     applying: 'Applying changes',
     applyingBody: "A page you open now waits until it's done.",
     updating: (n: number) => `Checking ${n} ${n === 1 ? 'list' : 'lists'} for new versions`,
@@ -54,12 +54,12 @@ export const filterListsCopy = {
     downloading: 'Downloading…',
     rules: (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} ${Math.round(n) === 1 ? 'rule' : 'rules'}`,
     couldntUpdate: "Couldn't update",
-    waiting: 'Not on your phone yet. Maglev downloads it with the next update, or when you tap Update now.',
+    waiting: 'Not on your phone yet. VidBox downloads it with the next update, or when you tap Update now.',
     /** A first download that didn't work: the switch went back off (you tapped it) or stays on and tries again. */
     couldntDownload: "Couldn't download this list. Check your connection and try again.",
-    couldntDownloadRetry: "Couldn't download this list yet. Maglev tries again with the next update.",
+    couldntDownloadRetry: "Couldn't download this list yet. VidBox tries again with the next update.",
     unusable: "Couldn't use the file it sent. Turn it on to try again.",
-    unusableRetry: "Couldn't use the file it sent. Maglev tries again with the next update.",
+    unusableRetry: "Couldn't use the file it sent. VidBox tries again with the next update.",
   },
   updateNow: 'Update now',
   /** Under the button while a list that is on is waiting for its first download. */
@@ -79,7 +79,7 @@ export const filterListsCopy = {
   addListInvalid: 'Use an address that starts with https.',
   remove: (name: string) => `Remove ${name}`,
   credit: 'Lists come from the projects that make them: easylist.to, uBlock Origin and StevenBlack on GitHub.',
-  /** Lists from uBlock Origin's catalog are not part of Maglev. */
+  /** Lists from uBlock Origin's catalog are not part of VidBox. */
   downloadedNote: 'A list you turn on is downloaded to your phone from its authors. The list of lists comes from uBlock Origin, at a version a day old or more.',
 } as const;
 
