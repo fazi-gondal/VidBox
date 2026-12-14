@@ -53,8 +53,8 @@ check('module exposes getInstallSource with managedBy', /AsyncFunction\("getInst
 for (const id of ['app.accrescent.client']) check(`${id} is accrescent`, src.includes(`"${id}"`) && /installer == ACCRESCENT -> "accrescent"/.test(src));
 for (const id of ['com.aurora.store', 'com.sec.android.app.samsungapps', 'com.amazon.venezia', 'com.xiaomi.market', 'com.huawei.appmarket', 'com.heytap.market', 'com.oppo.market']) check(`${id} is store`, src.includes(`"${id}"`));
 check('store installers map to "store"', /installer in STORES -> "store"/.test(src));
-check('a sideload installer (system installer, browser, shell, Maglev) stays unmanaged', !/"com\.android\.packageinstaller"|"com\.android\.shell"|"com\.maglev"/.test(src) && /else -> null/.test(src));
-check('the bridge type and the copy know accrescent and store', /'accrescent' \| 'store'/.test(read('modules/maglev-engine/src/MaglevEngine.types.ts')) && /Updates come from Accrescent\./.test(read('constants/copy.ts')) && /the app store you installed Maglev from/.test(read('constants/copy.ts')));
+check('a sideload installer (system installer, browser, shell, Maglev) stays unmanaged', !/"com\.android\.packageinstaller"|"com\.android\.shell"|"com\.vidbox"/.test(src) && /else -> null/.test(src));
+check('the bridge type and the copy know accrescent and store', /'accrescent' \| 'store'/.test(read('modules/maglev-engine/src/MaglevEngine.types.ts')) && /Updates come from Accrescent\./.test(read('constants/copy.ts')) && /the app store you installed VidBox from/.test(read('constants/copy.ts')));
 
 console.log('\n[no updater code when managed]');
 check('download refuses with MANAGED first', /fun download\([^)]*\)[^{]*\{\s*managed\(context\)\?\.let \{ return it \}/.test(upd));
@@ -83,7 +83,7 @@ check('cleanup deletes everything but the pending file', /fun cleanup\(context: 
 console.log('\n[verify before every install]');
 const verify = body(upd, /fun verify\(/);
 check('SHA-256 and size of the file equal the offer\'s', /sha256Hex\(file\) != expect\.sha256\.lowercase\(\)/.test(verify) && /file\.length\(\) != expect\.size/.test(verify) && /MessageDigest\.getInstance\("SHA-256"\)/.test(upd));
-check('package name is com.maglev', /PACKAGE = "com\.maglev"/.test(upd) && /archive\.packageName != PACKAGE/.test(verify));
+check('package name is com.vidbox', /PACKAGE = "com\.vidbox"/.test(upd) && /archive\.packageName != PACKAGE/.test(verify));
 check('versionCode equals the manifest\'s and is greater than the installed one; minSdk and ABI suit this phone', /code <= versionOf\(installed\)/.test(verify) && /code != expect\.versionCode/.test(verify) && /longVersionCode/.test(upd) && /minSdk > Build\.VERSION\.SDK_INT/.test(verify) && /Build\.SUPPORTED_ABIS/.test(verify));
 check('the archive\'s signer lineage holds the installed signer, a pinned release copy', /apkContentsSigners/.test(upd) && /own = signers\(installed\)/.test(verify) && /own\.intersect\(lineage\)\.isEmpty\(\)/.test(verify) && /lineage\.isEmpty\(\)/.test(verify) && /ReleaseSigner\.check\(context\) != ReleaseSigner\.RELEASE/.test(verify));
 check('lineage: signingCertificateHistory, else apkContentsSigners, else GET_SIGNATURES (below API 28 or a null signingInfo)', /signingCertificateHistory/.test(upd) && /fun archiveLineage/.test(upd) && /archiveInfo\(pm, path, PackageManager\.GET_SIGNATURES\)/.test(upd));

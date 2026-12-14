@@ -260,10 +260,10 @@ async function main() {
       }
       check('wiring: a frame the blocker hid gets its own display back when its src changes to an allowed address', /data-maglev-hid/.test(kt('filters/CosmeticScripts.kt')) && /removeAttribute\('data-maglev-hid'\)/.test(kt('filters/CosmeticScripts.kt')));
       const view = kt('MaglevBrowserView.kt');
-      check('wiring: WebView debugging and the blocked-request log are on in pull request builds only, never in com.maglev', (() => {
+      check('wiring: WebView debugging and the blocked-request log are on in pull request builds only, never in com.vidbox', (() => {
         const calls = view.match(/setWebContentsDebuggingEnabled\([^)]*\)/g) || [];
         const gate = /if \(context\.packageName == PR_PACKAGE\) \{\s*prBuild = true\s*WebView\.setWebContentsDebuggingEnabled\(true\)\s*\}/.test(view);
-        const pkg = /private const val PR_PACKAGE = "com\.maglev\.pr"\n/.test(view);
+        const pkg = /private const val PR_PACKAGE = "com\.vidbox\.pr"\n/.test(view);
         const log = /private fun logBlocked\(how: String, types: List<String>, url: String, source: String, ruleHost: String\?\) \{\s*if \(!prBuild\) return/.test(view) && /"\$how \$\{types\.joinToString\("\|"\)\} \$\{u\.host\}\$\{u\.path \?: ""\} src=\$\{Uri\.parse\(source\)\.host\}"/.test(view) && /Log\.i\(BLOCK_TAG, "\$line list=\$list"\)/.test(view);
         return calls.length === 1 && gate && pkg && log && !/prBuild = true/.test(view.replace(/if \(context\.packageName == PR_PACKAGE\) \{\s*prBuild = true/, ''));
       })());

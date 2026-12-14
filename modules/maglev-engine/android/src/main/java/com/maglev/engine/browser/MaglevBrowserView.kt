@@ -2512,7 +2512,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
         private const val PRIVACY_TAG = "MaglevBrowserView"
 
         /** The pull request build's app id (plugins/withPrBuild.js). The released app is com.maglev and never matches. */
-        private const val PR_PACKAGE = "com.maglev.pr"
+        private const val PR_PACKAGE = "com.vidbox.pr"
         /** Set once a view of a pull request build is made: only then are blocked requests logged ([logBlocked]). */
         @Volatile private var prBuild = false
         /** The logcat tag for files a page builds (blob: and data:), shared with [PageFileJobs] so one filter shows both. */
