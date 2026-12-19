@@ -93,8 +93,8 @@ async function main() {
 
   // Banner copy
   const b2 = m.fileHealthBanner(missing);
-  check('missing banner title (n files)', b2 && b2.title === '2 files were deleted outside Maglev.', b2 && b2.title);
-  check('missing banner title (1 file)', m.fileHealthBanner({ kind: 'missing', indices: [1] }).title === '1 file was deleted outside Maglev.');
+  check('missing banner title (n files)', b2 && b2.title === '2 files were deleted outside VidBox.', b2 && b2.title);
+  check('missing banner title (1 file)', m.fileHealthBanner({ kind: 'missing', indices: [1] }).title === '1 file was deleted outside VidBox.');
   check(
     'missing banner buttons',
     JSON.stringify(b2.buttons.map((b) => b.label)) === JSON.stringify(['Stop downloading them', 'Use same folder', 'Pick a folder']),
@@ -193,7 +193,7 @@ async function main() {
   check('sheet 4: one file is singular', ex.differSheet(['a']).title === '1 file is different');
   check('sheet 4 has no line unless a copy was put aside', ex.differSheet(['a']).line === undefined);
   const aside = ex.differSheet(['A.mkv'], 4, ['A (1).mkv']);
-  check('sheet 4 says where Maglev\'s copy went when a file came back at its name', aside.line.icon === 'info' && aside.line.text === "Maglev's copy is saved as A (1).mkv", JSON.stringify(aside.line));
+  check('sheet 4 says where VidBox\'s copy went when a file came back at its name', aside.line.icon === 'info' && aside.line.text === "VidBox's copy is saved as A (1).mkv", JSON.stringify(aside.line));
   const cant = ex.cantUseSheet({ kind: 'space', moreBytes: 3.1 * GBn });
   check('sheet 5: one reason, New folder first', cant.title === "Can't use these files" && cant.line.text === 'Not enough space · 3.1 GB more' && labelsOf(cant) === 'New folder|Not now', JSON.stringify(cant));
   check('sheet 5 other reasons', ex.cantUseSheet({ kind: 'access' }).line.text === 'No access to this folder' && ex.cantUseSheet({ kind: 'removed' }).line.text === 'Storage was removed');
