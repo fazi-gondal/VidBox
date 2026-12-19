@@ -1,0 +1,46 @@
+name: Generate release signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate keystore
+        run: |
+          set +x -euo pipefail
+          mkdir -p "$RUNNER_TEMP/keystore"
+          KEY_ALIAS="vidbox"
+          KEY_PASS="$(openssl rand -hex 20)"
+          keytool -genkeypair \
+            -keystore "$RUNNER_TEMP/keystore/vidbox-release.jks" \
+            -storetype JKS \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA \
+            -keysize 4096 \
+            -validity 10000 \
+            -storepass "$KEY_PASS" \
+            -keypass "$KEY_PASS" \
+            -dname "CN=VidBox, O=VidBox, C=US" >/dev/null 2>&1
+
+          base64 -w 0 "$RUNNER_TEMP/keystore/vidbox-release.jks" > "$RUNNER_TEMP/keystore/vidbox-release.jks.b64"
+          SHA256="$(keytool -list -v -keystore "$RUNNER_TEMP/keystore/vidbox-release.jks" -storepass "$KEY_PASS" -alias "$KEY_ALIAS" | awk '/SHA256:/ {gsub(/:/, "", $2); print tolower($2)}')"
+          printf '%s\n' "$SHA256" > "$RUNNER_TEMP/keystore/sha256.txt"
+          {
+            echo "MAGLEV_KEY_ALIAS=$KEY_ALIAS"
+            echo "MAGLEV_KEYSTORE_PASSWORD=$KEY_PASS"
+            echo "MAGLEV_KEY_PASSWORD=$KEY_PASS"
+            echo "SHA256=$SHA256"
+          } > "$RUNNER_TEMP/keystore/credentials.txt"
+          echo "Generated keystore successfully. Public SHA-256: $SHA256"
+
+      - name: Upload keystore artifact (expires in 1 day)
+        uses: actions/upload-artifact@v7
+        with:
+          name: vidbox-release-keystore
+          path: ${{ runner.temp }}/keystore/*
+          retention-days: 1
