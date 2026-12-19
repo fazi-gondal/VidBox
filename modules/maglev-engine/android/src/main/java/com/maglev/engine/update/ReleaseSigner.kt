@@ -27,7 +27,7 @@ import java.security.MessageDigest
  */
 object ReleaseSigner {
     val RELEASE_CERTS: Set<String> = setOf(
-        "c8e15bd47fb39fb2248d8b501a677e61be564d52ba535e31a1608564e35df3c4",
+        "1bebcc90dbad8bf93ed8ef5b8ed6cb866274c4e6dcdbffc38fa5c6340f5c700f",
     )
 
     const val RELEASE = "release"
