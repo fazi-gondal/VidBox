@@ -2,7 +2,9 @@
 # fixtures, vendored third-party crates, the built website, design pages in the handbook and the store
 # screenshot renderer, so they're left out of the count. Nothing else changes.
 scripts/** linguist-detectable=false
-scripts/fixtures/** linguist-vendored -text
+scripts/fixtures/** linguist-vendored
+scripts/fixtures/subtitles/** -text
+scripts/fixtures/assistant/** text eol=lf
 native/maglev-core/vendor/** linguist-vendored
 site/** linguist-documentation
 *.mmd linguist-detectable=false

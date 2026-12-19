@@ -60,9 +60,9 @@ async function main() {
   check('schedule copy drops a time that has passed', past.body === "Your schedule doesn't allow transfers now.", past.body);
   check('schedule copy drops a time that is exactly now', R.reasonFor('schedule', { ...ctx([{ tag: 'schedule', resumesAtMs: at, sinceMs: 1 }]), nowMs: at }).body === "Your schedule doesn't allow transfers now.");
   check('schedule copy without a time', R.reasonFor('schedule').body === "Your schedule doesn't allow transfers now.");
-  check('storage copy', R.reasonFor('storage_full').title === 'Storage almost full' && R.reasonFor('storage_full').body === 'Maglev keeps some space free on your phone. Free up space to continue.');
+  check('storage copy', R.reasonFor('storage_full').title === 'Storage almost full' && R.reasonFor('storage_full').body === 'VidBox keeps some space free on your phone. Free up space to continue.');
   check('seed_metered copy', R.reasonFor('seed_metered').title === 'Sharing waits for Wi-Fi' && R.reasonFor('seed_metered').body === 'Seeding on mobile data is off.');
-  check('fgs_timeout copy', R.reasonFor('fgs_timeout').title === 'Stopped in the background' && R.reasonFor('fgs_timeout').body === 'Android stopped Maglev after running a long time in the background. Tap Resume.');
+  check('fgs_timeout copy', R.reasonFor('fgs_timeout').title === 'Stopped in the background' && R.reasonFor('fgs_timeout').body === 'Android stopped VidBox after running a long time in the background. Tap Resume.');
   const q = R.reasonFor('queued', ctx([], 3));
   check('queued copy', q.title === 'Queued' && q.body === '3 downloads run at a time. This one starts when one finishes.' && q.short === 'Queued · 3 at a time');
   check('no jargon or dots in copy', keys.every((k) => { const r = R.reasonFor(k); return !/[●•]|\bpaused_by\b|\bgovernance\b/i.test(`${r.short}${r.title}${r.body}`); }));

@@ -227,7 +227,7 @@ async function main() {
   check('caption: past month last year', F.rangeCaption(I.rangeOf('month', N('2025-10-03')), today) === 'downloaded in October 2025');
   check('period phrase', F.periodPhrase(mo, today) === 'this month' && F.periodPhrase(I.rangeOf('week', N('2026-11-03')), today) === 'that week');
   check('category label', F.categoryLabel('tv') === 'TV' && F.categoryLabel('movies') === 'Movies');
-  check('source label groups search providers', F.sourceLabel('x1337') === 'search' && F.sourceLabel('link') === 'links' && F.sourceLabel('share') === 'shared to Maglev');
+  check('source label groups search providers', F.sourceLabel('x1337') === 'search' && F.sourceLabel('link') === 'links' && F.sourceLabel('share') === 'shared to VidBox');
   check('readout of a bucket', F.bucketReadout({ downloaded: 9 * GB, finished: 3, failed: 1, cancelled: 0, future: false }) === '9.0 GB · 3 finished · 1 failed');
   check('readout of an empty bucket', F.bucketReadout({ downloaded: 0, finished: 0, failed: 0, cancelled: 0, future: false }) === 'Nothing downloaded');
   check('readout of a future bucket', F.bucketReadout({ downloaded: 0, finished: 0, failed: 0, cancelled: 0, future: true }) === 'Not here yet');
@@ -358,7 +358,7 @@ async function main() {
     const allOn = { media: true, shared: true, run: true, speed: true, biggest: true, site: true, ads: true, hour: true };
     const full = TK.ticketLines(slice, win, allOn, now, 0);
     const fig = (k) => full.figures.find((f) => f.key === k);
-    check('card: total and the story line with the night words at a night hour', full.big.n === '4.0' && full.big.unit === 'GB' && full.story === '6 downloads, mostly after dark.' && full.hour === F.fmtHour(22) && full.kicker === 'My 2026 on Maglev', JSON.stringify([full.big, full.story, full.hour]));
+    check('card: total and the story line with the night words at a night hour', full.big.n === '4.0' && full.big.unit === 'GB' && full.story === '6 downloads, mostly after dark.' && full.hour === F.fmtHour(22) && full.kicker === 'My 2026 on VidBox', JSON.stringify([full.big, full.story, full.hour]));
     check('card: amounts, not counts (video and music together, shared back, run, speed, biggest)', fig('media').n === '2' && fig('media').unit === 'h' && fig('shared').n === '2.0' && fig('shared').unit === 'GB' && fig('run').n === '2' && fig('speed').n === '13.0' && fig('speed').unit === 'MB/s' && fig('biggest').n === '5.0', JSON.stringify(full.figures));
     check('card: the top site is never an IP address, and ads blocked is a count', fig('site').n === 'youtube.com' && fig('ads').n === '120', JSON.stringify(full.figures));
     const day1 = { ...slice, parts: { wkhr: { [String(2 * 24 + 14)]: { count: 6, bytes: 0, secs: 0 } } }, best: {}, dailyAll: [day('2026-03-02', { downloaded: GB, finished: 1 })] };

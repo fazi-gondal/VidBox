@@ -210,7 +210,7 @@ function check(name, cond, extra) {
   check('added with duplicates', ic.added(312, 18, 0, 5000) === 'Added 312 bookmarks. 18 were already there.');
   check('added without duplicates, singular', ic.added(1, 0, 0, 5000) === 'Added 1 bookmark.' && ic.added(2, 1, 0, 5000) === 'Added 2 bookmarks. 1 was already there.');
   check('all already there', ic.allThere(18) === 'All 18 bookmarks were already there.' && ic.allThere(1) === 'That bookmark was already there.');
-  check('cap reached', ic.added(4982, 0, 30, 5000) === "Added 4,982 bookmarks. The rest didn't fit: Maglev keeps up to 5,000." && ic.full(5000) === 'Bookmarks are full. Maglev keeps up to 5,000.');
+  check('cap reached', ic.added(4982, 0, 30, 5000) === "Added 4,982 bookmarks. The rest didn't fit: VidBox keeps up to 5,000." && ic.full(5000) === 'Bookmarks are full. VidBox keeps up to 5,000.');
   check('empty and wrong file', ic.empty === 'No bookmarks in this file.' && ic.notBookmarks === "This isn't a bookmarks file. Export bookmarks as HTML from your other browser.");
 
   console.log('[frequent]');

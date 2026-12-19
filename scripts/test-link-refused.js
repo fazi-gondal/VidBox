@@ -24,7 +24,7 @@ async function main() {
   const copy = await import('../utils/downloadCopy.ts');
 
   const REFUSED = 'The site refused this link. Open its page again, then retry.';
-  const PROBE = "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link.";
+  const PROBE = "The site refused this link. Open the page in VidBox's browser and start the download from there, or paste a fresh link.";
   const d = (over) => ({
     id: 'dl1', urlDisplay: 'https://x.test/a.bin', name: 'a.bin', state: 'needs_link', pausedBy: null, size: 100, downloaded: 10,
     downBps: 0, eta: -1, segmentsActive: 0, resumable: true, folder: '/d', addedAt: 1, error: null, ...over,
