@@ -32,6 +32,7 @@ export const LICENSES: readonly LicenseRow[] = [
   { name: "expo-clipboard", version: "58.0.4", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-clipboard" },
   { name: "expo-constants", version: "58.0.16", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-constants" },
   { name: "expo-crypto", version: "58.0.9", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-crypto" },
+  { name: "expo-dev-client", version: "58.0.23", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-dev-client" },
   { name: "expo-document-picker", version: "58.0.5", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-document-picker" },
   { name: "expo-file-system", version: "58.0.15", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-file-system" },
   { name: "expo-font", version: "58.0.12", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-font" },
