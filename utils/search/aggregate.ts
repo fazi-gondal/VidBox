@@ -59,12 +59,12 @@ function lookup(id: string, extra?: SearchProvider[]): SearchProvider | undefine
  * Gives a result its real magnet and info hash before it is added. Rows that already have a magnet pass through.
  * Throws a ProviderError (for example 'challenge' when the site wants its check again).
  */
-export async function resolveResult<T extends SearchResult>(r: T, signal: AbortSignal, extra?: SearchProvider[]): Promise<T> {
+export async function resolveResult<T extends SearchResult>(r: T, signal: AbortSignal, extra?: SearchProvider[], mirrorOverride?: Record<string, string>): Promise<T> {
   if (r.directUrl && !r.magnet) return r; // a direct file has nothing to resolve
   if (r.magnet) return r.torrentUrl ? { ...r, magnet: withTorrentSource(r.magnet, r.torrentUrl) } : r;
   const p = lookup(r.providerId, extra);
   if (!p?.resolveMagnet) throw new ProviderError('parse', 'No magnet link for this result');
-  const { magnet, infoHash } = await p.resolveMagnet(r, signal);
+  const { magnet, infoHash } = await p.resolveMagnet(r, signal, mirrorOverride?.[r.providerId] || undefined);
   return { ...r, magnet, infoHash };
 }
 
@@ -252,7 +252,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
   let gateListener: (() => void) | undefined;
   const gate = new Promise<never>((_, reject) => {
     const fire = () =>
-      reject(timedOut ? new ProviderError('timeout', `No answer in ${Math.round((a.waitMs / 1000) * 10) / 10}s`) : new ProviderError('cancelled', 'Cancelled'));
+      reject(timedOut ? new ProviderError('timeout', `No answer in ${Math.round((a.waitMs / 1000) * 10) / 10}s`) : new ProviderError('cancelled', 'Canceled'));
     if (controller.signal.aborted) fire();
     else {
       gateListener = fire;
@@ -274,6 +274,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
           hideAdult: a.hideAdult,
           limit: a.limit,
           trustedOnly: a.trustedOnly,
+          userBase: a.mirrorOverride !== undefined || p.method === 'torznab',
         });
       } catch (e) {
         lastErr = e;
@@ -295,7 +296,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
     return finish(rows.length ? 'done' : 'empty', rows);
   } catch (e) {
     if (e instanceof ProviderError) {
-      if (e.kind === 'cancelled') return finish('error', [], 'Cancelled');
+      if (e.kind === 'cancelled') return finish('error', [], 'Canceled');
       // A check page is not a failure of the source: no health penalty. Without a solver URL it stays 'blocked'.
       if (e.kind === 'challenge') {
         return p.cloudflare ? finish('challenge', [], 'Needs a quick check') : finish('blocked', [], 'Blocked by a bot check');

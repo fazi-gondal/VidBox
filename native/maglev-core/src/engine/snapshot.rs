@@ -110,6 +110,7 @@ impl MaglevEngine {
             error,
             down_limit_bps,
             up_limit_bps,
+            stop_when_done: m.stop_when_done,
             move_progress: moving.map(|e| e.progress.fraction()),
             health: m.health.clone(),
             old_folder: old_folder_of(m),
@@ -117,6 +118,7 @@ impl MaglevEngine {
             existing: existing_of(m),
             ready_files: m.ready,
             mismatch_files: mismatch_of(m),
+            missing_files: missing_of(m),
             checking_files: m.gate.clone(),
             taking_over: false,
             take_over_failed: None,
@@ -133,6 +135,7 @@ impl MaglevEngine {
             session_bytes: m.timing.session_bytes,
             bytes_wifi: m.timing.bytes_wifi,
             bytes_mobile: m.timing.bytes_mobile,
+            boost_mobile_bytes: m.timing.boost_mobile_bytes,
             sorted_into: m.sorted_into.clone(),
             sort_fallback: m.sort_fallback,
             stats: m.stats.clone(),
@@ -148,7 +151,7 @@ impl MaglevEngine {
     }
 
     /// A torrent that is mid-move and has no librqbit handle for a moment (between forget and re-add).
-    fn moving_snapshot(&self, id: &str, m: &TorrentMeta, e: &MoveEntry) -> Snapshot {
+    pub(super) fn moving_snapshot(&self, id: &str, m: &TorrentMeta, e: &MoveEntry) -> Snapshot {
         let (down_limit_bps, up_limit_bps) = self.limit_pair(id);
         Snapshot {
             id: id.to_string(),
@@ -179,6 +182,7 @@ impl MaglevEngine {
             error: None,
             down_limit_bps,
             up_limit_bps,
+            stop_when_done: m.stop_when_done,
             move_progress: Some(e.progress.fraction()),
             health: m.health.clone(),
             old_folder: old_folder_of(m),
@@ -186,6 +190,7 @@ impl MaglevEngine {
             existing: existing_of(m),
             ready_files: m.ready,
             mismatch_files: mismatch_of(m),
+            missing_files: missing_of(m),
             checking_files: m.gate.clone(),
             taking_over: false,
             take_over_failed: None,
@@ -202,6 +207,7 @@ impl MaglevEngine {
             session_bytes: m.timing.session_bytes,
             bytes_wifi: m.timing.bytes_wifi,
             bytes_mobile: m.timing.bytes_mobile,
+            boost_mobile_bytes: m.timing.boost_mobile_bytes,
             sorted_into: m.sorted_into.clone(),
             sort_fallback: m.sort_fallback,
             stats: m.stats.clone(),
@@ -255,6 +261,7 @@ impl MaglevEngine {
             error: p.error.clone(),
             down_limit_bps,
             up_limit_bps,
+            stop_when_done: m.stop_when_done,
             move_progress: None,
             health: m.health.clone(),
             old_folder: old_folder_of(m),
@@ -262,6 +269,7 @@ impl MaglevEngine {
             existing: existing_of(m),
             ready_files: m.ready,
             mismatch_files: mismatch_of(m),
+            missing_files: missing_of(m),
             checking_files: if m.takeover.is_empty() { m.gate.clone() } else { m.takeover.clone() },
             taking_over: !m.takeover.is_empty(),
             take_over_failed: m.takeover_failed.clone().filter(|_| m.takeover.is_empty() && m.health.as_deref() == Some(HEALTH_FILES_FOREIGN)),
@@ -278,6 +286,7 @@ impl MaglevEngine {
             session_bytes: m.timing.session_bytes,
             bytes_wifi: m.timing.bytes_wifi,
             bytes_mobile: m.timing.bytes_mobile,
+            boost_mobile_bytes: m.timing.boost_mobile_bytes,
             sorted_into: m.sorted_into.clone(),
             sort_fallback: m.sort_fallback,
             stats: m.stats.clone(),
@@ -377,7 +386,7 @@ impl MaglevEngine {
             .unwrap_or_else(|| default_meta(&h, now_secs()));
         let snapshot = self.snapshot(&id, &h, &m, &stats);
 
-        let only = h.only_files();
+        let only: Option<HashSet<usize>> = h.only_files().map(|o| o.into_iter().collect());
         let first: Vec<u32> = self
             .priorities
             .lock()

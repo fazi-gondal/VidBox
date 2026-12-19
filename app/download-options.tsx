@@ -1,21 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { consumeTrustedShare, maglevEngine, sanitizeFileName, type SignInMode, type SignInUse } from 'maglev-engine';
 import { useTheme } from '../context/ThemeContext';
-import { useMaglevEngine } from '../context/EngineContext';
+import { useEngineActions, useEngineState } from '../context/EngineContext';
 import { useSettings } from '../context/SettingsContext';
 import { ThemeColors, radius, spacing, type } from '../constants/theme';
 import { haptic } from '../constants/haptics';
-import { audioCopy, banners, empty, mobileDataLine, notices, photoCopy, videoReadErrorTitle } from '../constants/copy';
+import { audioCopy, empty, mobileDataLine, notices, photoCopy, queueCopy, videoReadErrorTitle } from '../constants/copy';
 import { hostOf } from '../utils/browserUrl';
 import { ArrivalSlide, useArrival } from '../components/ui/ArrivalSlide';
-import { Banner, Button, EmptyBlock, ExperimentalTag, ListRow, MorphButton, ProgressBar, RadioCard, Screen, SegmentedControl, Sheet, TextField, Toggle, useMorphSettle } from '../components/ui';
+import { Banner, Button, EmptyBlock, ListRow, MorphButton, ProgressBar, RadioCard, Screen, SegmentedControl, Sheet, TextField, Toggle, useMorphSettle } from '../components/ui';
+import { useKeyboardInset } from '../components/assistant/useKeyboardInset';
 import { Checkbox } from '../components/detail/Checkbox';
 import { ChipGroup } from '../components/settings/SettingsParts';
-import { pickFolderForThisDownload } from '../utils/downloadFolder';
-import { buildSavePreview } from '../utils/sortDestination';
+import { saveOptions } from '../utils/saveChoice';
 import { useDownloadAdmission } from '../utils/useDownloadAdmission';
+import { SaveToCard } from '../components/add/SaveToCard';
+import { useSaveTo } from '../components/add/useSaveTo';
+import { NoSpaceBanner } from '../components/add/NoSpaceBanner';
 import { START_ENGINE_LABEL, engineStoppedBody, isEngineStopped } from '../utils/addErrorNotice';
 import { effectiveLanguages } from '../utils/subtitles/prefs';
 import { isPlaylistUrl } from '../utils/videoPlaylist';
@@ -24,8 +27,10 @@ import { useBrowserPrefs } from '../utils/prefs/browser';
 import { audioFormatOf, statsOption, videoFormat } from '../utils/stats/tag';
 import { photoFormatOf } from '../utils/stats/media';
 import { NextTimeQuestion, SignInErrorBlock, useNextTimeQuestion } from '../components/videoSites/SignInBlock';
-import { isSignInCode, openSignInTab, startFailureText } from '../utils/signIn';
+import { isSignInCode, openSignInTab, startFailureText, takeSignedInBack } from '../utils/signIn';
 import { signInCopy } from '../constants/copy';
+import { duplicateNotice } from '../utils/duplicateNotice';
+import { queuedNotice } from '../utils/queueNotice';
 import {
   OPTIONS_COPY as C, activeModeOf, allQueueQuality, answerIsFresh, containerName, modeChoices, modeOptions, msLeftOfReadLimit, msUntilStale, mp3RowLabel, optionKey, splitSubtitles,
   subtitleSummary, youllGet, type DownloadMode,
@@ -38,7 +43,7 @@ import { coverPath, dropCover, fetchCover } from '../utils/audioCover';
 import {
   applySoundQuality, baseNameProblem, buildVideoSiteInfo, defaultSoundQuality, defaultVideoOption, defaultSubtitlePicks, engineHeaders, errorEndsHere,
   languageName, partsOption, phoneTrackKey, soundAfterLanguageChange, soundLanguageLabel, soundLanguageName, soundLanguageTag, suggestedBaseName,
-  videoSiteErrorAction, videoSiteErrorMessage, isPostLink, siteDisplayName, photoBaseName, photoPage, postLink, type SoundQuality, type VideoSiteErrorDetails,
+  videoSiteErrorAction, videoSiteErrorMessage, isMusicLink, isPostLink, siteDisplayName, photoBaseName, photoPage, postLink, videoTagsOf, type SoundQuality, type VideoSiteErrorDetails,
   type VideoSiteOption, type VideoSitePhoto, type VideoSitePostVideo,
 } from '../utils/videoSites';
 import { startVideoSiteStream } from '../utils/videoSiteStream';
@@ -69,19 +74,24 @@ const dotExt = (ext: string) => (ext ? `.${ext}` : '');
  * this download only.
  */
 export default function DownloadOptionsScreen() {
-  const params = useLocalSearchParams<{ url?: string; holder?: string; since?: string; signInTicket?: string; from?: string; account?: string; private?: string }>();
+  const params = useLocalSearchParams<{ url?: string; holder?: string; since?: string; signInTicket?: string; from?: string; account?: string; fresh?: string; private?: string }>();
   const router = useRouter();
   const url = typeof params.url === 'string' ? params.url.trim() : '';
   const ticket = typeof params.signInTicket === 'string' ? params.signInTicket.trim() : '';
   // The Quick card's Sign in to {site} arrives with a one-shot ticket. The ticket leaves the route first, so a remount,
   // a rotation or the read after Back to the video never fires it again; then the engine says which site it was for.
   const ticketTaken = useRef(false);
+  // The site the ticket named: the screen under the sign-in tab is idle (not on a block), so it needs the site to take the word back.
+  const ticketSite = useRef<string | null>(null);
   useEffect(() => {
     if (!ticket || ticketTaken.current) return;
     ticketTaken.current = true;
     router.setParams({ signInTicket: undefined });
     void maglevEngine.signInTakeTicket(ticket).then((res) => {
-      if (res.ok && res.site) openSignInTab(router, res.site, url);
+      if (res.ok && res.site) {
+        ticketSite.current = res.site;
+        openSignInTab(router, res.site, url, url);
+      }
     });
   }, [ticket, router, url]);
   const holder = typeof params.holder === 'string' && params.holder ? params.holder : null;
@@ -90,7 +100,8 @@ export default function DownloadOptionsScreen() {
   // one video's answer is never used for another link.
   // Add a link hands a post with photos over with `from=add-link`. The app's own links never carry `from` from outside
   // (the native intent strips it), so it vouches for the link like the Quick card does: the read starts without a second tap.
-  // `account=on` is the account choice that read already succeeded with, and `private=1` keeps the host out of Stats.
+  // `account` is the account choice (on or off) the person made there, `fresh=1` is Try again (read the page again, not the engine's cached answer),
+  // and the old line follows: `account=on` is the account choice that read already succeeded with, and `private=1` keeps the host out of Stats.
   const handoff = params.from === 'add-link';
   return (
     <DownloadOptions
@@ -99,17 +110,22 @@ export default function DownloadOptionsScreen() {
       holder={holder}
       since={since}
       handoff={handoff}
-      account={handoff && params.account === 'on' ? 'on' : null}
+      ticketSite={ticketSite}
+      account={handoff && (params.account === 'on' || params.account === 'off') ? params.account : null}
+      fresh={handoff && params.fresh === '1'}
       privateOpen={params.private === '1'}
     />
   );
 }
 
-function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: { url: string; holder: string | null; since: number | null; handoff: boolean; account: SignInMode | null; privateOpen: boolean }) {
+function DownloadOptions({ url, holder, since, handoff, ticketSite, account, fresh, privateOpen }: { url: string; holder: string | null; since: number | null; handoff: boolean; ticketSite: { current: string | null }; account: SignInMode | null; fresh: boolean; privateOpen: boolean }) {
   const { colors } = useTheme();
+  // Edge-to-edge Android does not resize for the keyboard, so lift the list and the Download button by what it covers.
+  const { ref: kbRef, inset: kbInset } = useKeyboardInset();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const router = useRouter();
-  const { defaultStoragePath, storageStatus, probeStream, startDownload, showNotice, onMeteredNetwork, restartEngine } = useMaglevEngine();
+  const { onMeteredNetwork } = useEngineState();
+  const { probeStream, startDownload, showNotice, restartEngine } = useEngineActions();
   const { settings } = useSettings();
   // The Video sites defaults are where this screen starts; every change below is for this download only.
   const [videoPrefs] = useBrowserPrefs();
@@ -124,7 +140,8 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const [trackKey, setTrackKey] = useState<string | null>(null);
   const [tier, setTier] = useState<SoundQuality | null>(null);
   const [pickKey, setPickKey] = useState<string | null>(null);
-  const [mode, setMode] = useState<DownloadMode>(videoPrefs.videoType);
+  // A music site's song opens on Audio, also where it has a picture (YouTube Music), as on the share card.
+  const [mode, setMode] = useState<DownloadMode>(isMusicLink(url) ? 'audio' : videoPrefs.videoType);
   // Audio only: the format, the rung and the MP3 bitrate the person picked on this screen. Null means "still the setting",
   // so a format the video can't make falls back with a note instead of being treated as a pick.
   const [formatPick, setFormatPick] = useState<AudioFormatPref | null>(null);
@@ -142,11 +159,11 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const [subLangs, setSubLangs] = useState<string[]>([]);
   const [langOpen, setLangOpen] = useState(false);
   const [subsOpen, setSubsOpen] = useState(false);
-  const [folderLabel, setFolderLabel] = useState<string | null>(null);
-  const [folderPath, setFolderPath] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [addStopped, setAddStopped] = useState(false);
+  /** The last tap was Add to queue: that button shows the wait, and "Start the engine" tries the same add again. */
+  const [queuedAdd, setQueuedAdd] = useState(false);
   // A read again behind the open form: `checking` while it runs, `updated` when Download asked for it and it landed.
   const [refresh, setRefresh] = useState<'checking' | null>(null);
   // Your account: what the last read said, whether the Your account row shows, and the person's pick for this screen.
@@ -167,6 +184,8 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   // Download was tapped while the answer was being checked again: it starts by itself when the new answer is in, so a
   // tap is never lost and never runs on links the check is about to replace.
   const startAfterReadRef = useRef(false);
+  // Whether the tap that waited for a fresh read was Add to queue, so the download that follows it is queued too.
+  const queuedAfterReadRef = useRef(false);
   const [startAfterRead, setStartAfterRead] = useState(false);
   const [startTick, setStartTick] = useState(0);
   // Read when an answer lands: a re-read must not undo what you typed or ignore your subtitle languages, and the
@@ -210,6 +229,14 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const photoPicks = photos.length === 1 && activeMode === 'photo' ? photos : photos.filter((p) => !itemOff.includes(p.position));
   const videoPicks = activeMode === 'all' ? videoItems.filter((v) => !itemOff.includes(v.position)) : [];
   const itemCount = photoPicks.length + videoPicks.length;
+  // Where this download goes. A single file sends sort, type and folder; several photos or videos go through a queue,
+  // which can only name a folder (`save.queue()`).
+  const queueActive = itemMode && !(activeMode === 'photo' && photos.length === 1);
+  const typeFolderNames = settings.storage.sortByType.folders;
+  const save = useSaveTo({
+    detectedFolder: settings.storage.sortByType.enabled ? (activeMode === 'audio' ? typeFolderNames.music : activeMode === 'photo' ? typeFolderNames.images : typeFolderNames.videos) : null,
+    folderOnly: queueActive,
+  });
   const audioRow = displayed.find((o) => o.audioOnly) ?? null;
   const videoRows = displayed.filter((o) => !o.audioOnly);
   // Audio: every sound-only file the site offers becomes a ladder of rungs; a site with none (the sound is taken out of
@@ -238,7 +265,8 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const activeTier: SoundQuality = tier ?? defaultSoundQuality(picked, info?.audioOptions ?? []);
   const track = info?.audioTracks.find((t) => t.key === info.trackKey) ?? null;
   // A photo's size is not known before it downloads, so Photo has no space check here (the engine still has its own).
-  const { doesntFit, noSpace } = useDownloadAdmission(itemMode ? null : (picked?.estBytes ?? null), phase === 'open');
+  const space = useDownloadAdmission(itemMode ? null : (picked?.estBytes ?? null), phase === 'open', { estimate: true, folder: save.target.folder });
+  const { doesntFit } = space;
 
   /**
    * Starts the read (`YouTapMoreOptions` with a [takeOver] holder, `OptionsReadsAgain` when the answer went stale,
@@ -356,6 +384,17 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     [url, since, router, cancelRead],
   );
 
+  // Back from the sign-in tab with a sign-in Maglev just recorded: read once more with your account, so the person lands
+  // on the video instead of on the sign-in block again. A tap on Back that recorded nothing leaves the block as it is.
+  // From the Quick card's ticket the screen is idle ('ask') under the tab, so the ticket's site takes the word too; takeSignedInBack is once-only.
+  const blockedSite = phase === 'error' && errorCode && isSignInCode(errorCode) ? errorDetails?.site?.trim() || null : null;
+  const backSite = blockedSite ?? (phase === 'ask' ? ticketSite.current : null);
+  useFocusEffect(
+    useCallback(() => {
+      if (backSite && url && takeSignedInBack(backSite, url)) void startRead(true, null, false, false, 'on');
+    }, [backSite, startRead, url]),
+  );
+
   // Opening: a playlist link goes to its picker; a link the Quick card vouched for reads at once, taking over the
   // card's read; any other link waits for a tap, so a web page can't make the phone fetch a link by opening this route.
   useEffect(() => {
@@ -366,7 +405,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     }
     let alive = true;
     if (handoff) {
-      void startRead(false, holder, false, false, account ?? undefined);
+      void startRead(fresh, holder, false, false, account ?? undefined);
       return;
     }
     void consumeTrustedShare(url).then((trusted) => {
@@ -434,22 +473,6 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const toggleSubtitle = (language: string, on: boolean) =>
     setSubLangs((l) => (on ? (l.includes(language) ? l : [...l, language]) : l.filter((x) => x !== language)));
 
-  const changeFolder = async () => {
-    haptic('tap');
-    try {
-      const res = await pickFolderForThisDownload(() => maglevEngine.pickFolder());
-      if (res.kind === 'cancelled') return;
-      if (res.kind === 'unsupported') {
-        setAddError(notices.inline.folderNotDirect);
-        return;
-      }
-      setFolderPath(res.path);
-      setFolderLabel(res.label);
-    } catch {
-      setAddError(notices.inline.folderPickerFailed);
-    }
-  };
-
   const nameProblem = baseNameProblem(baseName);
   // Save subtitles is on but no language is picked: nothing would be saved, so Download waits and says why.
   const needsLanguage = activeMode === 'video' && subsOn && (info?.subtitles.length ?? 0) > 0 && subLangs.length === 0;
@@ -464,22 +487,23 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const downloadItems = async () => {
     if (!info || itemCount === 0) return;
     const base = sanitizeFileName(baseName.trim()) || photoCopy.label;
-    const folder = folderPath ? { folder: folderPath } : {};
     const all = activeMode === 'all';
     if (!all && photos.length === 1) {
       const p = photoPicks[0];
-      const res = await startDownload(p.url, { pageUrl: photoPage(url, p.position, photos.length), fromRead: true, name: `${base}.${p.ext}`, ...folder, ...statsOption({ via: 'video', format: photoFormatOf(`x.${p.ext}`) ?? undefined, ...(privateOpen ? { noSite: true } : {}) }) });
+      const res = await startDownload(p.url, { pageUrl: photoPage(url, p.position, photos.length), fromRead: true, name: `${base}.${p.ext}`, ...saveOptions(save.target), ...statsOption({ via: 'video', format: photoFormatOf(`x.${p.ext}`) ?? undefined, ...(privateOpen ? { noSite: true } : {}) }) });
       if (res.ok) {
         haptic('commit');
+        save.remember();
         router.dismissTo('/');
         return;
       }
       if (res.code === 'DUPLICATE') {
-        showNotice({ message: notices.addDownload.duplicate });
+        showNotice(duplicateNotice(res.id));
         router.dismissTo('/');
         return;
       }
       haptic('fail');
+      save.noteAddFailure(res.code);
       const stopped = isEngineStopped(res);
       setAddStopped(stopped);
       setAddError(stopped ? engineStoppedBody(res) : startFailureText(res));
@@ -494,7 +518,8 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
       title: info.title || base,
       pageUrl: postLink(url),
       quality: all ? allQueueQuality(videoPrefs.streamQuality) : 'photo',
-      ...folder,
+      // A queue can only say a folder, so the card offers only choices that can be said as one.
+      ...(save.queue().folder ? { folder: save.queue().folder as string } : {}),
       signIn: accountModeRef.current === 'off' ? 'off' : 'auto',
       // The queue reads the post again for each item, so the account this read used travels as the queue's grant.
       ...(accountSite && accountOn ? { usedSite: accountSite, useAccount: true } : {}),
@@ -509,25 +534,30 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     });
     if (res.ok) {
       haptic('commit');
+      save.remember();
       router.dismissTo('/');
       return;
     }
     haptic('fail');
+    save.noteAddFailure(res.code);
     setAddError(startFailureText(res));
   };
 
   /** `YouDownloadFromOptions`: only from an answer less than 10 minutes old; an older one is read again first. */
-  const download = async () => {
+  const download = async (queued = false) => {
     if (!info || (!picked && !itemMode) || addingRef.current || needsLanguage) return;
     if (itemMode && itemCount === 0) return;
+    setQueuedAdd(queued);
     if (refreshingRef.current) {
       // The answer is being checked again: wait for it, then start (see the effect below).
+      queuedAfterReadRef.current = queued;
       startAfterReadRef.current = true;
       setStartAfterRead(true);
       return;
     }
     if (!answerIsFresh(readAt, Date.now())) {
       // The links may have expired: read again behind the form, then the download starts by itself.
+      queuedAfterReadRef.current = queued;
       startAfterReadRef.current = true;
       setStartAfterRead(true);
       void startRead(true, null, true, true);
@@ -548,10 +578,12 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
       const joined = partsOption(picked);
       // The file the engine writes: what the ladder's save says, or MP3 / the site's own extension when there is no ladder.
       const outExt = audioSave && activeMode === 'audio' ? audioSave.ext : activeMode === 'audio' && audioFormat === 'mp3' ? 'mp3' : picked.ext;
-      // An MP3 or an Opus file carries the video's title, its channel and its thumbnail. The thumbnail is fetched to a
-      // cache file the engine copies when the download is added, so the file goes again right after.
+      // An MP3, an Opus file or an M4A carries the video's title, its artist, its album and its thumbnail. The thumbnail
+      // is fetched to a cache file the engine copies when the download is added, so the file goes again right after.
       // Best quality converts too when the best file is Opus (the rewrap), so it is the save that says so, not the chip.
-      const savedConversion = audioSave ? audioSave.audioFormat : audioFormat === 'mp3' ? 'mp3' : null;
+      // With no ladder, an Audio only row taken out of a video or a playlist ends as an M4A Maglev writes, so it is tagged.
+      const rowM4a = !!(picked.extractAudio || picked.stream || picked.ext.toLowerCase() === 'm4a');
+      const savedConversion = audioSave ? audioSave.audioFormat : audioFormat === 'mp3' ? 'mp3' : rowM4a ? 'm4a' : null;
       const convertTo = activeMode === 'audio' && !joined ? savedConversion : null;
       const cover = convertTo ? await fetchCover(info.thumbnail, info.id || String(readAt)) : null;
       const coverFile = coverPath(cover);
@@ -569,17 +601,29 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
             ...(privateOpen ? { noSite: true } : {}),
           }),
           name: `${sanitizeFileName(baseName.trim()) || 'Video'}.${outExt}`,
-          ...(folderPath ? { folder: folderPath } : {}),
+          ...saveOptions(save.target),
+          ...(queued ? { paused: true, queued: true } : {}),
+          // A video Maglev joins (or rewraps from a stream) carries its title, channel, date, description, chapters and
+          // thumbnail inside the file, with the subtitles asked for below, when the Video sites setting says so.
+          ...(activeMode === 'video' && (joined || picked.stream) && videoPrefs.embedInVideo ? { videoTags: videoTagsOf(info) } : {}),
         };
-        // A site that only streams: the row is a playlist, saved by the stream path. Its MP3 options go along, since the
-        // sound is converted after the stream is saved, just as for a plain file.
+        // A site that only streams: the row is a playlist, saved by the stream path. Its MP3 and tag options go along,
+        // since the sound is converted or tagged after the stream is saved, just as for a plain file.
+        const artist = info.artist ?? info.uploader;
         const withMp3 = convertTo
           ? {
               audioFormat: convertTo,
               ...(convertTo === 'mp3' ? { mp3Bitrate: audioSave?.mp3Bitrate ?? mp3Kbps(mp3Rate) } : {}),
               audioTitle: info.title,
-              ...(info.uploader ? { audioArtist: info.uploader } : {}),
+              ...(artist ? { audioArtist: artist } : {}),
+              ...(info.album ? { audioAlbum: info.album } : {}),
+              ...(info.trackNumber ? { audioTrack: info.trackNumber } : {}),
               ...(coverFile ? { audioCoverPath: coverFile } : {}),
+              ...(info.lyricsCaptions ? { lyricsCaptions: info.lyricsCaptions } : {}),
+              ...(info.lyricsTrack ? { lyricsTrack: info.lyricsTrack } : {}),
+              ...(info.artist ? { lyricsArtist: info.artist } : {}),
+              ...(info.lyricsLead ? { lyricsLead: info.lyricsLead } : {}),
+              ...(info.lyricsPrivate ? { lyricsPrivate: true } : {}),
             }
           : {};
         res = picked.stream
@@ -587,7 +631,9 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           : await startDownload(picked.video.url, {
               ...base,
               // A joined pair is fetched in ranged chunks by the stream code, which takes no parts; a single file takes the setting.
-              ...(joined ? { parts: joined } : picked.extractAudio && !convertTo ? { extractAudio: true, ...partsSegments() } : partsSegments()),
+              // An M4A taken out of a video still says so: the engine keeps a plain sound file as it is when the tags
+              // can't be written, but must copy a video's sound out.
+              ...(joined ? { parts: joined } : picked.extractAudio && (!convertTo || convertTo === 'm4a') ? { extractAudio: true, ...partsSegments() } : partsSegments()),
               ...withMp3,
             });
       } finally {
@@ -595,15 +641,17 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
       }
       if (res.ok) {
         haptic('commit');
+        save.remember();
         // The subtitles are fetched in the background and saved next to the video when it finishes.
         if (activeMode === 'video' && subsOn && subLangs.length > 0) void maglevEngine.videoSitesSubtitles(url, subLangs, res.id, accountModeRef.current === 'off' ? 'off' : 'auto');
-        await settleMorph();
+        if (queued) showNotice(queuedNotice());
+        else await settleMorph();
         if (leftRef.current) return;
         router.dismissTo('/');
         return;
       }
       if (res.code === 'DUPLICATE') {
-        showNotice({ message: notices.addDownload.duplicate });
+        showNotice(duplicateNotice(res.id));
         router.dismissTo('/');
         return;
       }
@@ -620,7 +668,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   // The check a tap waited for is in: start the download it asked for, on the new answer.
   useEffect(() => {
     if (startTick === 0 || !startAfterReadRef.current || refreshingRef.current || addingRef.current || !info || (!picked && !itemMode)) return;
-    void download();
+    void download(queuedAfterReadRef.current);
     // Runs once per finished check.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startTick, info]);
@@ -657,6 +705,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           code={errorCode}
           details={errorDetails}
           pageUrl={url}
+          rereadsOnReturn
           onTryWithAccount={() => void startRead(true, null, false, false, 'on')}
           onRetry={() => void startRead(true, null, false, false, 'auto')}
           onClose={close}
@@ -705,29 +754,10 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     thumbUri && failedThumb !== thumbUri ? (
       <Image source={{ uri: thumbUri }} style={styles.thumb} resizeMode="cover" onError={() => setFailedThumb(thumbUri)} accessibilityIgnoresInvertColors />
     ) : null;
-  const sortOn = settings.storage.sortByType.enabled && !folderPath;
-  const destinationOf = (kind: DownloadMode) =>
-    buildSavePreview({
-      sortEnabled: sortOn,
-      customFolderLabel: folderLabel,
-      isStagingRoot: settings.downloadFolder?.mode === 'staging',
-      previewFolder: sortOn
-        ? kind === 'audio' ? settings.storage.sortByType.folders.music : kind === 'photo' ? settings.storage.sortByType.folders.images : settings.storage.sortByType.folders.videos
-        : null,
-      storageStatus,
-      rootDisplay: settings.downloadFolder?.displayName ?? storageStatus?.path ?? defaultStoragePath,
-    });
-  const destBlock = (savePreview: ReturnType<typeof buildSavePreview>) => (
-    <View style={styles.destRow}>
-      <View style={styles.destText}>
-        <Text style={styles.meta}>{C.saveTo}</Text>
-        <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`${C.saveTo} ${savePreview.destination}`}>
-          {savePreview.destination}
-        </Text>
-        {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
-      </View>
-      <Button label="Change" variant="secondary" disabled={adding} onPress={() => void changeFolder()} />
-    </View>
+  const destBlock = (
+    <>
+      <SaveToCard save={save} disabled={adding} textFont="body" />
+    </>
   );
   const addErrorBlock = addError ? (
     addStopped ? (
@@ -736,7 +766,8 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
         title={empty.engineStopped.title}
         body={addError}
         actionLabel={START_ENGINE_LABEL}
-        onAction={() => void restartEngine().then((ok) => { if (ok) void download(); })}
+        onAction={() => void restartEngine().then((ok) => { if (ok) void download(queuedAdd); })}
+        actionBeside
       />
     ) : (
       <Banner tone="danger" title={addError} />
@@ -784,6 +815,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     const meta = [siteName, single ? null : counted.filter(Boolean).join(', ')].filter(Boolean).join(' · ');
     return (
       <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']}>
+        <View ref={kbRef} style={[styles.fill, { paddingBottom: kbInset }]}>
         <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.head}>
             {headImage}
@@ -796,7 +828,6 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           {accountControls}
           <View style={styles.labelRow}>
             <Text style={styles.label}>{single ? photoCopy.label : all ? photoCopy.itemsLabel : photoCopy.listLabel}</Text>
-            <ExperimentalTag />
           </View>
           {single ? (
             <View style={styles.cards} accessibilityRole="radiogroup">
@@ -867,7 +898,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           />
           {single ? null : <Text style={styles.meta}>{all ? photoCopy.itemNamesHint : photoCopy.namesHint(firstExt)}</Text>}
           {all ? <Text style={styles.meta}>{photoCopy.allOneByOne(allQueueQuality(videoPrefs.streamQuality))}</Text> : null}
-          {destBlock(destinationOf(all ? 'video' : 'photo'))}
+          {destBlock}
           {addErrorBlock}
         </ScrollView>
 
@@ -878,9 +909,10 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
             size="lg"
             fullWidth
             loading={adding || startAfterRead}
-            disabled={adding || nameProblem !== null || itemCount === 0}
+            disabled={adding || nameProblem !== null || itemCount === 0 || save.blocked}
             onPress={() => void download()}
           />
+        </View>
         </View>
       </Screen>
     );
@@ -898,7 +930,6 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const opusNote = audioMode && ladderMode && (audioFormat === 'opus' || ((audioFormat === 'original' || audioFormat === 'best') && audioSource?.codec === 'opus'));
   const aboveKbps = mp3Mode && rung ? mp3AboveSource(rung, mp3Rate) : null;
   // The same line the Add screen shows: a picked folder is used as is, otherwise the type folder the file will land in.
-  const savePreview = destinationOf(audioMode ? 'audio' : 'video');
   // No ladder (the sound is taken out of a video): the MP3's size is an estimate from the length, "—" when unknown.
   const mp3Est = mp3Mode && !ladderMode ? rungEstimate({ kbps: null, lossless: false, sources: [], best: true, smallest: true }, 'mp3', mp3Rate, durationSec).bytes : null;
   const shownPicked = mp3Mode && !ladderMode ? { ...picked, estBytes: mp3Est, sizeExact: false } : picked;
@@ -915,9 +946,10 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     subtitleCount: subsOn && info.subtitles.length > 0 ? subLangs.length : 0,
   });
   const meta = [siteName, info.durationSec ? clock(info.durationSec) : null].filter(Boolean).join(' · ');
-  const blocked = adding || doesntFit || nameProblem !== null || needsLanguage;
+  const blocked = adding || doesntFit || nameProblem !== null || needsLanguage || save.blocked;
   return (
     <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']}>
+      <View ref={kbRef} style={[styles.fill, { paddingBottom: kbInset }]}>
       <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.head}>
           {headImage}
@@ -934,7 +966,6 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
 
         <View style={styles.labelRow}>
           <Text style={styles.label}>{audioMode ? (ladderMode ? audioCopy.soundQuality : C.audio) : C.video}</Text>
-          <ExperimentalTag />
         </View>
         <View style={styles.cards} accessibilityRole="radiogroup">
           {audioMode && ladderMode
@@ -1035,16 +1066,22 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           error={nameError ?? undefined}
           accessibilityLabel="File name"
         />
-        {destBlock(savePreview)}
+        {destBlock}
 
         {mobileNote ? <Banner tone="info" title={mobileNote} /> : null}
-        {doesntFit ? <Banner tone="danger" title={banners.addDownload.notEnoughSpace.title} body={noSpace} /> : null}
+        <NoSpaceBanner admission={space} />
         {addErrorBlock}
       </ScrollView>
 
       <View style={styles.footer}>
         <Text style={styles.footerSize} accessibilityLiveRegion="polite">{`${C.youllGet} ${summary}`}</Text>
-        <MorphButton label={C.download} morphed={adding || startAfterRead} disabled={blocked} onPress={() => void download()} />
+        <MorphButton label={C.download} morphed={(adding || startAfterRead) && !queuedAdd} disabled={blocked || ((adding || startAfterRead) && queuedAdd)} onPress={() => void download()} />
+        {/* A batch of photos or a whole post goes through the playlist queue, which has its own list. A full phone still
+            allows this: it downloads nothing. */}
+        {itemMode ? null : (
+          <Button label={queueCopy.addToQueue} variant="secondary" size="lg" fullWidth loading={(adding || startAfterRead) && queuedAdd} disabled={((adding || startAfterRead) && !queuedAdd) || nameProblem !== null || needsLanguage || save.blocked} onPress={() => void download(true)} />
+        )}
+      </View>
       </View>
 
       <Sheet visible={langOpen} onClose={() => setLangOpen(false)} title={C.soundLanguage}>
@@ -1101,25 +1138,13 @@ const makeStyles = (c: ThemeColors) =>
     loadingBar: { width: '70%' },
     head: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
     thumb: { width: 96, height: 54, borderRadius: radius.sm, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
-    headText: { flex: 1, gap: 2 },
+    headText: { flex: 1, gap: spacing.xs },
     title: { ...type.bodyStrong, fontSize: type.size.md, color: c.text },
     meta: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
     labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     label: { ...type.bodyStrong, fontSize: type.size.sm, color: c.textMuted, marginTop: spacing.sm },
     cards: { gap: spacing.sm },
     ext: { ...type.mono, fontSize: type.size.lg, color: c.textMuted },
-    destRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.md,
-      backgroundColor: c.surface,
-      borderWidth: 1,
-      borderColor: c.border,
-      borderRadius: radius.md,
-      padding: spacing.md,
-    },
-    destText: { flex: 1 },
-    dest: { ...type.mono, fontSize: type.size.md, color: c.text, marginTop: 2 },
     footer: { padding: spacing.lg, gap: spacing.sm, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.bg },
     footerSize: { ...type.body, fontSize: type.size.sm, color: c.textMuted, textAlign: 'center' },
     subRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56 },

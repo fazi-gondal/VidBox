@@ -82,6 +82,8 @@ export interface TorrentTelemetry {
   sequential?: boolean;
   seedDurationSeconds?: number;
   pausedBy?: PausedBy | null;
+  /** Added with Add to queue and never started. Set by Kotlin; absent means false. */
+  notStarted?: boolean;
   /** "Resume anyway" is active, so the Wi-Fi, battery, charging, schedule and seeding rules do not pause it. */
   allowedAnyway?: boolean;
   error?: { code: string; message: string } | null;
@@ -90,6 +92,8 @@ export interface TorrentTelemetry {
   /** Per-torrent limits in bytes per second. 0 or undefined = no limit. */
   downLimitBps?: number;
   upLimitBps?: number;
+  /** This torrent's own "Stop when done" choice. Null or undefined follows Settings. */
+  stopWhenDone?: boolean | null;
   /** 0 to 1 while MOVING, otherwise null or undefined. */
   moveProgress?: number | null;
   /** Null or undefined when the torrent is healthy. */
@@ -106,6 +110,8 @@ export interface TorrentTelemetry {
   webSeeds?: number;
   /** Files that were there before the add and read as right after the check, out of the files it downloads. Null when none were there. */
   readyFiles?: { ready: number; of: number } | null;
+  /** While `files_missing` holds the torrent: how many files are gone from disk. 0 when not counted yet or not held. */
+  missingFiles?: number;
   /** True while another app's files are being taken over: the card's button is Cancel. */
   takingOver?: boolean;
   /** Seconds a magnet has been looking for its metadata, null once it has it. */
@@ -120,6 +126,8 @@ export interface TorrentTelemetry {
   bytesWifi?: number;
   /** The same on a metered link. */
   bytesMobile?: number;
+  /** Of `bytesMobile`: downloaded bytes fetched over mobile data by Boost. */
+  boostMobileBytes?: number;
   /** Seconds a torrent with metadata has waited with no peer and no byte, null otherwise. */
   stalledSecs?: number | null;
   /** Type folder segment chosen for this torrent, or null when unsorted. */
@@ -236,6 +244,7 @@ export type DebridCode =
 export type EngineErrorCode =
   | DebridCode
   | 'INVALID_SOURCE'
+  | 'FILE_UNREADABLE'
   | 'DUPLICATE'
   | 'METADATA_TIMEOUT'
   | 'CANCELLED'
@@ -284,6 +293,13 @@ export type EngineErrorCode =
   | 'STREAM_LIVE'
   | 'STREAM_UNSUPPORTED'
   | 'MUX_FAILED'
+  /** Google Drive, MediaFire and OneDrive share links: private, Drive's quota, a Docs file, a folder, deleted, a page Maglev can't read. */
+  | 'SHARE_PRIVATE'
+  | 'SHARE_QUOTA'
+  | 'SHARE_NOT_A_FILE'
+  | 'SHARE_FOLDER'
+  | 'SHARE_GONE'
+  | 'SHARE_CHANGED'
   /** Video sites (prototype). */
   | 'SITE_NOT_SUPPORTED'
   | 'SITE_NEEDS_LOGIN'
@@ -306,10 +322,16 @@ export type EngineErrorCode =
   | 'COOKIES_FILE_JSON'
   | 'COOKIES_FILE_NOT_NETSCAPE'
   | 'COOKIES_FILE_EMPTY'
+  /** Reading a bookmarks ZIP (`readZipEntryText`). */
+  | 'ZIP_UNREADABLE'
+  | 'ZIP_ENTRY_NOT_FOUND'
+  | 'ZIP_ENTRY_TOO_BIG'
   /** The page has video, but none Maglev can save (TS decides this one). */
   | 'SITE_NO_FORMAT'
   /** The read failed while the yt-dlp that came with the app still runs: Update now. */
   | 'VIDEO_SITES_OUTDATED'
+  /** A YouTube read failed because the JavaScript engine the app ships doesn't run on this phone. */
+  | 'SITE_JS_ENGINE_FAILED'
   /** Video-site reads (1.3). Messages and actions: `utils/videoSites.ts` (`VIDEO_SITE_MESSAGES`, `videoSiteErrorAction`). */
   | 'SITE_STREAM_ONLY'
   | 'SITE_PROTECTED'
@@ -363,6 +385,40 @@ export interface TakeOverStart {
   pickAt?: string;
 }
 
+/**
+ * What a resume answers. `held` is true when the engine kept the transfer paused as Storage full because the room for
+ * what is left isn't there: the call worked, but nothing started. `forOthers` is true when it alone would have fit:
+ * the transfers already writing on that storage take the room, so pausing one of them makes room too.
+ */
+export type ResumeResult = EngineResult<{ held?: boolean; forOthers?: boolean }>;
+
+/**
+ * Resume all: `count` started, `held` were kept paused as Storage full for room (not in `count`), `heldForOthers` of
+ * those only because of the transfers already writing.
+ */
+export type ResumeAllResult = EngineResult<{ count?: number; held?: number; heldForOthers?: number }>;
+
+/** One row Start all starts. */
+export interface StartQueuedRow {
+  kind: 'torrent' | 'download';
+  id: string;
+}
+
+/**
+ * Start all on the Not started group: `started` began, `held` were kept paused as Storage full for room (`heldForOthers`
+ * of those only because of the transfers already writing), `failed` could not be started. `stopped` is true when a Pause
+ * all, from anywhere, came in and the rows left were not started.
+ */
+export type StartQueuedResult = EngineResult<{
+  started: number;
+  held: number;
+  heldForOthers: number;
+  failed: number;
+  stopped: boolean;
+  /** Ids of rows passed over because they were removed (`setLeaving`) after the tap. */
+  skipped?: string[];
+}>;
+
 export type EngineResult<T = object> =
   | ({ ok: true } & T)
   | {
@@ -407,6 +463,8 @@ export interface NativeConfig {
   upload_limit_bps: number;
   seed_ratio_limit: number;
   seed_time_limit_mins: number;
+  /** "Stop when done": a finished torrent stops instead of seeding. Live, no restart. */
+  stop_when_done: boolean;
   /** Seconds to wait for peers before `no_peers`; 0 = never. */
   peer_timeout_secs: number;
   proxy_url: string | null;
@@ -460,6 +518,8 @@ export interface Snapshot {
   name: string;
   state: TorrentState;
   pausedBy: PausedBy | null;
+  /** Added with Add to queue and never started. Kotlin sets it on list rows only; absent means false. */
+  notStarted?: boolean;
   /** True once every included piece is present. Completion edges key off this, not the state string. */
   finished: boolean;
   progressBytes: number;
@@ -485,6 +545,8 @@ export interface Snapshot {
   /** 0 = no per-torrent limit. */
   downLimitBps: number;
   upLimitBps: number;
+  /** This torrent's own "Stop when done" choice; null (or absent from older engines) follows Settings. */
+  stopWhenDone?: boolean | null;
   /** 0 to 1, non-null only while MOVING. */
   moveProgress: number | null;
   /** Why the torrent is stopped by its own condition. Null when healthy. `files_missing`, `files_foreign` and `files_mismatch` mean it needs your choice. */
@@ -497,6 +559,8 @@ export interface Snapshot {
   existing?: ExistingFiles | null;
   /** Files that were already there and read as right once the check ended, out of the files it downloads. Null or absent when none were there. */
   readyFiles?: { ready: number; of: number } | null;
+  /** While `files_missing` holds the torrent: how many files are gone from disk. 0 when not counted yet or not held. */
+  missingFiles?: number;
   /** While `files_mismatch` holds the torrent: indices of the files that were there and match nothing. */
   mismatchFiles?: number[];
   /** While the check of files that were already there hasn't ended: their indices. Empty otherwise. */
@@ -531,6 +595,8 @@ export interface Snapshot {
   bytesWifi?: number;
   /** The same on a metered link. */
   bytesMobile?: number;
+  /** Of `bytesMobile`: downloaded bytes fetched over mobile data by Boost. */
+  boostMobileBytes?: number;
   /** Type folder segment chosen for this torrent, or null when unsorted. */
   sortedInto?: string | null;
   /** True when Maglev fell back to the root download folder because the type folder wasn't writable. */
@@ -651,6 +717,8 @@ export interface Detail {
 export interface AddTorrentOptions {
   onlyFiles?: number[] | null;
   paused?: boolean;
+  /** Add to queue: adds it paused and marks it `notStarted` until it is started. Kotlin reads it, Rust never sees it. */
+  queued?: boolean;
   outputFolder?: string | null;
   sequential?: boolean;
   /** When present, overrides `onlyFiles`. Covers every file. */
@@ -673,6 +741,10 @@ export interface FreeSpace {
   mode: 'direct' | 'staging';
   /** Staging mode only: free bytes on the SAF target volume, or null when unknown. */
   targetFreeBytes?: number | null;
+  /** Staging mode only (also when `path` is a folder picked for one download): the folder staged downloads are written in. */
+  stagingRoot?: string | null;
+  /** Staging mode only: the chosen folder as a plain path, where finished files are copied to, or null when it can't be told. */
+  targetPath?: string | null;
 }
 
 export interface NetworkState {
@@ -682,7 +754,7 @@ export interface NetworkState {
 }
 
 export type BoostState =
-  | 'off' | 'idle' | 'waiting' | 'unavailable' | 'boosting' | 'limit' | 'vpn' | 'roaming' | 'batterySaver'
+  | 'off' | 'idle' | 'waiting' | 'unavailable' | 'boosting' | 'mobileFailing' | 'limit' | 'vpn' | 'roaming' | 'batterySaver'
   | 'hot' | 'dataSaver' | 'proxy' | 'wifiOnly' | 'vpnOnly' | 'charging' | 'stopped';
 
 /** What Boost is doing now. `downloading`: something Boost may help is running on Wi-Fi or Ethernet. */
@@ -744,8 +816,16 @@ export interface GovernanceConfig {
   audioFormat?: 'best' | 'original' | 'opus' | 'm4a' | 'mp3';
   /** The MP3 rate when the format is MP3. Saved for Kotlin. */
   mp3Bitrate?: 'variable' | '320' | '256' | '192' | '128' | '96';
+  /** Lyrics: find a song's words for an MP3, Opus or M4A save. Saved by `QuickSharePrefs` as `lyrics`; nothing saved reads as on. */
+  lyrics?: boolean;
   /** What sharing one video link does: `card` (the Quick card) or `download` (start at once with the defaults). Saved by `QuickSharePrefs` as `share_action`. */
   shareAction?: 'card' | 'download';
+  /**
+   * "Put subtitles, cover and chapters in the video" (Settings → Video sites, on by default): a video saved from a video
+   * site carries its title, channel, date, description, cover, chapters and chosen subtitles inside the MP4. Kotlin reads
+   * it when a download with `videoTags` is added and when its video is joined.
+   */
+  embedInVideo?: boolean;
   /** Parts setting (1 to 32): the connection count for a download added with no `segments`. Saved for Kotlin. */
   downloadParts?: number;
   /** Video stream chunks setting (1 to 12): chunks fetched at once for a stream added with no `streamChunks`. Saved for Kotlin. */
@@ -781,7 +861,7 @@ export type DownloadState =
 export interface DownloadError {
   code: Extract<
     EngineErrorCode,
-    'HTTP_STATUS' | 'AUTH_REQUIRED' | 'LINK_REFUSED' | 'LINK_EXPIRED' | 'FILE_CHANGED' | 'CHANGED_WHILE_DOWNLOADING' | 'NOT_A_FILE' | 'CHECKSUM_MISMATCH' | 'NETWORK' | 'PERMISSION' | 'STALLED' | 'STORAGE_UNAVAILABLE' | 'FILE_TOO_LARGE' | 'LAN_ADDRESS' | 'LOCAL_REDIRECT' | 'BLOCKED' | 'STREAM_PROTECTED' | 'STREAM_LIVE' | 'STREAM_UNSUPPORTED' | 'MUX_FAILED'
+    'HTTP_STATUS' | 'AUTH_REQUIRED' | 'LINK_REFUSED' | 'LINK_EXPIRED' | 'FILE_CHANGED' | 'CHANGED_WHILE_DOWNLOADING' | 'NOT_A_FILE' | 'CHECKSUM_MISMATCH' | 'NETWORK' | 'PERMISSION' | 'STALLED' | 'STORAGE_UNAVAILABLE' | 'FILE_TOO_LARGE' | 'LAN_ADDRESS' | 'LOCAL_REDIRECT' | 'BLOCKED' | 'STREAM_PROTECTED' | 'STREAM_LIVE' | 'STREAM_UNSUPPORTED' | 'MUX_FAILED' | 'SHARE_PRIVATE' | 'SHARE_QUOTA' | 'SHARE_NOT_A_FILE' | 'SHARE_FOLDER' | 'SHARE_GONE' | 'SHARE_CHANGED'
   >;
   message: string;
   httpStatus?: number | null;
@@ -798,8 +878,8 @@ export interface ExistingFile {
   size: number | null;
   height: number | null;
   durationSecs: number | null;
-  /** For a part: how far each track got (`role` is main, video or audio). */
-  tracks: { role: 'main' | 'video' | 'audio'; done: number; total: number }[];
+  /** For a part: how far each track got (`role` is main, video or audio). `unit` says what `done` and `total` count: bytes of a part file, or whole segments of a stream track; absent means bytes. */
+  tracks: { role: 'main' | 'video' | 'audio'; done: number; total: number; unit?: 'bytes' | 'parts' }[];
 }
 
 /** `keep` and `again` for a finished file; `continue` and `start_over` for a part. */
@@ -819,9 +899,11 @@ export interface DownloadSnapshot {
   state: DownloadState;
   /** Why a `paused` download is stopped: `user`, `storage_full`, or a governance tag. */
   pausedBy: string | null;
+  /** Added with Add to queue and never started. Kotlin sets it; absent means false. */
+  notStarted?: boolean;
   /** "Resume anyway" is active for this download. Absent means false. */
   allowedAnyway?: boolean;
-  /** The page a browser download was found on, or null. Without its query when that looked like a secret. */
+  /** The page a browser download was found on, or null. Saved without the query keys that look like a secret. */
   pageUrl?: string | null;
   /** The mark the batch queue saved with this download (`<batchId>:<entryId>`), or null for any other add. */
   origin?: string | null;
@@ -838,6 +920,12 @@ export interface DownloadSnapshot {
   segmentsActive: number;
   /** Of `segmentsActive`, the parts running on mobile data now (Boost). Absent means 0. */
   segmentsMobile?: number;
+  /**
+   * A `needs_link` download whose own link sent the file whole with nothing to prove the bytes held, saved whole (no
+   * stream, sign-in, cookie, secret query, debrid or video-site link): Start over (`retry`) drops them and downloads
+   * from 0 on that link. Only then does the engine take it. Absent means false.
+   */
+  unprovenWhole?: boolean;
   /** Boost did not use mobile data for this download (the site refused it, or it is skipped: debrid, signed-in, YouTube). Absent means false. */
   boostOff?: boolean;
   /** This download's own speed limit in bytes per second. 0 = no limit. Saved, so it survives a restart. */
@@ -850,7 +938,7 @@ export interface DownloadSnapshot {
   notice?: string | null;
   /** True while downloading but no bytes arrived for 30 s. Absent means false. */
   stalled?: boolean;
-  /** Set for a saved HLS or DASH stream. `size` is an estimate until it finishes. */
+  /** Set for a saved HLS or DASH stream, or a joined video+audio (`parts`) download. `size` is an estimate until it finishes. */
   stream?: DownloadStream | null;
   /** True while the video and audio parts of a stream are being joined, or audio is being extracted (state `verifying`). */
   muxNeeded?: boolean;
@@ -859,7 +947,7 @@ export interface DownloadSnapshot {
   /** A stream of one MPEG-TS track that the engine rewraps into the MP4 `<name>` once it is in. If that can't be done it finishes as a `.ts` instead, with no error. */
   remuxToMp4?: boolean;
   /** Set when the download's sound is converted after downloading: `mp3` (made again, `kbps` 0 is variable bit rate) or `opus` (the Opus sound rewrapped as it is, `kbps` 0). */
-  audioConvert?: { format: 'mp3' | 'opus'; kbps: number; title: string; artist: string; coverPath: string } | null;
+  audioConvert?: { format: 'mp3' | 'opus' | 'm4a'; kbps: number; title: string; artist: string; coverPath: string; album?: string; track?: number; trackTotal?: number; asIs?: boolean } | null;
   /** While `muxNeeded` and a sound conversion runs: how far it is, 0 to 1000 thousandths. `null` is unknown (show "Making MP3…" with no number); 1000 means the file is in place and the engine is taking it (show "Finishing"). */
   muxProgress?: number | null;
   /**
@@ -870,6 +958,8 @@ export interface DownloadSnapshot {
   fileMissing?: boolean;
   /** True on a `finished` download whose move into the chosen folder failed. The file waits in app storage and the move is tried again. */
   copyFailed?: boolean;
+  /** True on a `finished` download still in app storage whose move into the chosen folder has not landed yet. Show Finishing, not Done. */
+  copyPending?: boolean;
   /** Seconds spent downloading and then joining separate video and audio parts (not paused, queued or waiting). 0 for items from before 0.26: show "—". */
   activeSecs?: number;
   /** Unix seconds when the item first finished. 0 until then. */
@@ -880,6 +970,8 @@ export interface DownloadSnapshot {
   bytesWifi?: number;
   /** The same on a metered link. */
   bytesMobile?: number;
+  /** Of `bytesMobile`: downloaded bytes fetched over mobile data by Boost. */
+  boostMobileBytes?: number;
   /** Type folder segment chosen for this download, or null when unsorted. */
   sortedInto?: string | null;
   /** True when Maglev fell back to the root download folder because the type folder wasn't writable. */
@@ -1015,7 +1107,7 @@ export interface AddDebridOptions {
 export type StreamKind = 'hls' | 'dash';
 
 export interface DownloadStream {
-  kind: StreamKind;
+  kind: StreamKind | 'parts';
   segmentsDone: number;
   segmentsTotal: number;
 }
@@ -1055,10 +1147,26 @@ export interface StreamProbe {
   audioTracks: StreamAudioTrack[];
 }
 
+/**
+ * What a saved video carries inside its MP4 (`DownloadOptions.videoTags`). Every field is optional; empty ones are left
+ * out. `date` is `YYYY-MM-DD`; the description is cut to 255 bytes in the file; at most 255 chapters, each title at most
+ * 255 bytes; `thumbnail` is an https link Kotlin fetches for the cover.
+ */
+export interface VideoTags {
+  title?: string;
+  artist?: string;
+  date?: string;
+  description?: string;
+  chapters?: { startMs: number; title: string }[];
+  thumbnail?: string;
+}
+
 export interface DownloadOptions {
   name?: string | null;
   folder?: string | null;
   paused?: boolean;
+  /** Add to queue: adds it paused and marks it `notStarted` until it is started. Kotlin reads it, Rust never sees it. */
+  queued?: boolean;
   /** 1 to 32 connections. Left out, the engine uses the Parts setting Kotlin was last given (8 before the first push). */
   segments?: number;
   headers?: {
@@ -1109,7 +1217,7 @@ export interface DownloadOptions {
   /** 1 to 12 chunks of a stream (or of a joined pair) fetched at once. Left out, the engine uses the Video stream chunks setting Kotlin was last given (6 before the first push). */
   streamChunks?: number;
   /**
-   * `refreshDownloadUrl` only: "Start over with this link" on a paused download. The old bytes are deleted and it
+   * `refreshDownloadUrl` only: "Start over with this link" on a paused download (a `needs_link` one refuses it). The old bytes are deleted and it
    * downloads from 0 on the new link, whatever file it points at.
    */
   restart?: boolean;
@@ -1122,16 +1230,42 @@ export interface DownloadOptions {
    * `'mp3'` converts the downloaded sound to MP3 into `name` (give it a `.mp3` name) after the download: Android has no MP3
    * encoder, so the core decodes the sound and encodes it with LAME. `'opus'` rewraps the site's Opus sound into an Ogg
    * Opus file (give it a `.opus` name) with no re-encoding. Both imply `extractAudio`, so they are not allowed
-   * with `parts` (a `stream` is fine for MP3). `'m4a'` or absent keeps the site's sound as it is. MP3 takes longer and loses a little quality.
+   * with `parts` (a `stream` is fine for MP3). `'m4a'` keeps the site's AAC sound and writes the title, artist, album,
+   * track number and cover into the `.m4a` as tags afterwards (also implies `extractAudio`; without tags it is saved as
+   * before). Absent keeps the site's sound exactly as it is. MP3 takes longer and loses a little quality.
    */
   audioFormat?: 'm4a' | 'mp3' | 'opus';
   /** For MP3: `0` / absent is Variable (about 190 kbps at most); 96, 128, 192, 256 and 320 are constant bitrates. Any other value is refused. */
   mp3Bitrate?: number;
-  /** Written into the MP3 or Opus file as its title and artist (the uploader), when not empty. */
+  /** Written into the MP3, Opus or M4A file as its title and artist (the song's artists, else the uploader), when not empty. */
   audioTitle?: string;
   audioArtist?: string;
+  /** Written into the MP3, Opus or M4A file as its album and track number (1 to 65535), when given. */
+  audioAlbum?: string;
+  audioTrack?: number;
+  /** How many songs the album or playlist holds, written with `audioTrack` ("3/12"). Dropped without a track or when smaller than it. */
+  audioTrackTotal?: number;
+  /**
+   * The site's own subtitle track (its language code) to try first as the song's lyrics, when the Lyrics setting is
+   * on: one in the video's own language (`lyricsCaptionsOf`). Kotlin only; never sent to Rust.
+   */
+  lyricsCaptions?: string;
+  /** The song's name as the read gives it (yt-dlp's `track`): with `lyricsArtist`, LRCLIB's first question. Kotlin only. */
+  lyricsTrack?: string;
+  /** The song's performers as the read names them (never the uploader): a music signal for lyrics. Kotlin only. */
+  lyricsArtist?: string;
+  /** The lead performer (the first of yt-dlp's `artists`, else `artist` up to "feat."): LRCLIB's second and third question. Kotlin only. */
+  lyricsLead?: string;
+  /** True for a read with your account, a video that is not public, or a placeholder song name or artist (`lyricsUnnamedOf`): no lyrics service is asked. Kotlin only. */
+  lyricsPrivate?: boolean;
   /** A picture file in the app's own storage (the thumbnail, any format Android decodes) to embed as the cover. Shrunk to a JPEG under 120 KB. A missing file means no cover. */
   audioCoverPath?: string;
+  /**
+   * What a video from a video site carries inside its MP4 once its video and sound are joined (or its stream rewrapped):
+   * Kotlin keeps it and fetches the thumbnail when the download is added; the engine never sees it. Ignored while
+   * "Put subtitles, cover and chapters in the video" is off. The subtitles asked for with `videoSitesSubtitles` go in too.
+   */
+  videoTags?: VideoTags;
   /** Override sort-by-type for this add. Absent follows settings unless folder is set. */
   sort?: boolean;
   /** Custom folder name override for the sorted subfolder when already previewed. */
@@ -1285,12 +1419,22 @@ export interface MaglevEngineApi {
   >;
   getDetail(id: string): Promise<EngineResult<Detail>>;
   pause(id: string): Promise<EngineResult>;
-  resume(id: string): Promise<EngineResult>;
+  resume(id: string): Promise<ResumeResult>;
   /** Resume and exempt this torrent from the rule pauses until it finishes, is removed or is paused. */
-  resumeAnyway(id: string): Promise<EngineResult>;
+  resumeAnyway(id: string): Promise<ResumeResult>;
   recheck(id: string): Promise<EngineResult>;
   pauseAll(): Promise<EngineResult>;
-  resumeAll(): Promise<EngineResult>;
+  resumeAll(): Promise<ResumeAllResult>;
+  /**
+   * Start all on the rows under Not started: one call, so the engine side looks for a Pause all before each row and
+   * stops there, wherever that Pause all came from (the app, the notification or the tile).
+   */
+  startQueued(rows: readonly StartQueuedRow[]): Promise<StartQueuedResult>;
+  /**
+   * Keys ("t:<id>" or "d:<id>") of rows that are removed but hidden until Undo ends. A running Start all skips them,
+   * which the rows it already handed over cannot do on their own.
+   */
+  setLeaving(keys: readonly string[], on: boolean): Promise<void>;
   delete(id: string, deleteFiles: boolean): Promise<EngineResult>;
   setIncludedFiles(id: string, indices: number[]): Promise<EngineResult>;
   /** Covers every file. Unknown index or all `skip` returns INVALID_SOURCE. */
@@ -1343,7 +1487,8 @@ export interface MaglevEngineApi {
   shareExportedTorrent(path: string): Promise<EngineResult>;
   /** Draws the React view with this tag to a PNG `widthPx` wide and opens the share sheet. `fileName` is `maglev-<year>-ticket.png`. */
   shareViewPng(viewTag: number, widthPx: number, fileName: string): Promise<EngineResult>;
-  getFreeSpace(): Promise<EngineResult<FreeSpace>>;
+  /** Free space where downloads go, or on the volume of `folder` (a folder picked for one download) when given. */
+  getFreeSpace(folder?: string | null): Promise<EngineResult<FreeSpace>>;
   openLiveUpdateSettings(): Promise<void>;
   /** Opens the Android notification settings for the "Completed" or "Problems" channel (or the app page below API 26). */
   openNotificationSettings(channel?: 'completed' | 'problems'): Promise<void>;
@@ -1357,6 +1502,12 @@ export interface MaglevEngineApi {
   exportDebugLog(): Promise<EngineResult<{ uri: string }>>;
   /** Opens the system share sheet for a uri `exportDebugLog` returned. */
   shareDebugLog(uri: string): Promise<EngineResult>;
+  /**
+   * Reads one .html or .htm entry of a ZIP whose path contains `nameContains` (ignoring case), as UTF-8 text, for Safari's
+   * bookmarks export. `uri` is a file:// or content:// address. Errors: `ZIP_UNREADABLE`, `ZIP_ENTRY_NOT_FOUND`, `ZIP_ENTRY_TOO_BIG`.
+   * The mock engine answers `UNSUPPORTED`.
+   */
+  readZipEntryText(uri: string, nameContains: string, maxBytes: number): Promise<EngineResult<{ name: string; text: string }>>;
   /**
    * Applies the restart-required settings now: stops the session (resume data saved, link
    * downloads checkpointed), starts it again from the saved config, and puts transfers back as they were (a paused one
@@ -1380,16 +1531,26 @@ export interface MaglevEngineApi {
    */
   pickFolder(initialPath?: string | null): Promise<PickFolderResult>;
   getStorageStatus(): Promise<StorageStatus>;
+  /**
+   * Whether a file can be written for a download into `path` (a plain folder path). A folder that is not there yet counts
+   * as writable when the nearest folder above it is, because the engine makes it at the first write. False means the
+   * folder was moved or deleted with nothing to write into, or access was removed. Makes no folder itself.
+   */
+  folderWritable(path: string): Promise<EngineResult<{ writable: boolean }>>;
   openFile(id: string, fileIndex: number): Promise<EngineResult>;
   shareFile(id: string, fileIndex: number): Promise<EngineResult>;
   openFolder(id: string): Promise<EngineResult>;
   /** Opens the folder a "Pick a folder" answer left the torrent's old files in (`oldFolder`). NOT_FOUND when it is gone. */
   openOldFolder(id: string): Promise<EngineResult>;
+  /** Opens the folder new downloads go to (the chosen folder, or the default) in the system file manager. NOT_FOUND when no file manager can open it. */
+  openDefaultFolder(): Promise<EngineResult>;
   /** Opens a link download's folder in any state (downloading, paused, finished). Same result as `openFolder`. NOT_FOUND when the id or folder is unknown or no file manager can open it. */
   openDownloadFolder(id: string): Promise<EngineResult>;
   // Scheduler and feeds
   /** 0 means no limit. Only error: NOT_FOUND. */
   setTorrentLimits(id: string, limits: TorrentLimits): Promise<EngineResult>;
+  /** "Stop when done" for one torrent: true, false, or null to follow Settings. A finished torrent it now applies to stops at once. Only error: NOT_FOUND. */
+  setTorrentStopWhenDone(id: string, value: boolean | null): Promise<EngineResult>;
   /** Returns at once; the move runs in the engine and shows as state MOVING. */
   moveStorage(id: string, target: MoveTarget): Promise<EngineResult>;
   /** Opens the stream in a player chooser. UNSUPPORTED when no player is installed. */
@@ -1514,6 +1675,12 @@ export interface MaglevEngineApi {
    * once; a failure shows on the finished notice and never touches the video. `languages` are the site's own codes.
    */
   videoSitesSubtitles(url: string, languages: string[], downloadId: string, signIn?: 'auto' | 'off'): Promise<EngineResult<{}>>;
+  /**
+   * A YouTube video's title and channel from YouTube's oEmbed page, in about a second, for a screen to show while
+   * `videoSitesResolve` reads. Null for any other link, a private or removed video, or no answer within 3 s per step. Never
+   * qualities. Never throws.
+   */
+  videoSitesPeek(url: string): Promise<VideoSitePeek | null>;
   /** Kills the read `readId` holds (retried until it ends). `killed` is false when it holds none. */
   videoSitesCancel(readId: string): Promise<EngineResult<{ killed: boolean }>>;
   /** A YouTube playlist's entries as trimmed JSON text, 100 from `start` (1-based). Never throws. */
@@ -1539,6 +1706,12 @@ export interface MaglevEngineApi {
    * account (and any the list stopped after `SIGN_IN_MISSING`) run again. `INVALID_STATE` for any refusal.
    */
   videoQueueRetryWithAccount(id: string): Promise<EngineResult<{}>>;
+  /**
+   * Try again on a playlist queue that is done: the entries that failed or took too long (only `entryId` when given) run
+   * again in the same queue, and what was added stays. Without `entryId`, entries the list stopped itself before reaching
+   * run again too. `INVALID_STATE` for a batch, a queue that isn't done, or an entry that didn't fail.
+   */
+  videoQueueRetryFailed(id: string, entryId?: string | null): Promise<EngineResult<{}>>;
   /** "Stop using my account" on a running queue's card: its grant goes, the list is untouched. `INVALID_STATE` when it has none. */
   videoQueueStopAccount(id: string): Promise<EngineResult<{}>>;
   /** Stop adding: the entry being read is killed and every entry left ends as `stopped`. */
@@ -1549,9 +1722,30 @@ export interface MaglevEngineApi {
    */
   videoQueueStartAll(id: string): Promise<EngineResult<{ started: number }>>;
   /** Every playlist queue and background video job that still has something to show. */
-  videoWorkList(): Promise<EngineResult<{ queues: VideoQueue[]; jobs: VideoJob[] }>>;
+  videoWorkList(): Promise<EngineResult<{ queues: VideoQueue[]; jobs: VideoJob[]; held?: boolean }>>;
   /** Forgets a finished queue or a failed job. A running queue or a waiting job answers `INVALID_STATE`. */
   videoWorkDismiss(id: string): Promise<EngineResult<{}>>;
+  /**
+   * Resume on a queue or job Stop Maglev left `paused`: carries on that one only, and the others stay held. With no id,
+   * every held item carries on, as Resume all does.
+   */
+  videoWorkResume(id?: string): Promise<EngineResult<{}>>;
+  /**
+   * Whether Transfers is what the person sees (Maglev in front, Transfers focused, the All filter, no name filter, the
+   * list at its top). While it is, Kotlin skips the adding progress, "Added …" and "N saved" notices (never a Needs you
+   * one), and opening Transfers clears the reminders that only said "open Maglev".
+   */
+  setTransfersOnScreen(onScreen: boolean): Promise<void>;
+  /**
+   * True once per install, for someone who had blocked the old Problems channel before the update: Transfers tells
+   * them those notices now come under Needs you. Reading it clears it. False without the native module.
+   */
+  takeNeedsYouNote(): Promise<boolean>;
+  /**
+   * True when Android's animator duration scale is 0 (Developer options, or Remove animations on phones that set only
+   * that scale). The app's reduce-motion flag reads it with React Native's own; false without the native module.
+   */
+  animationsOff(): Promise<boolean>;
   /**
    * Stops a background video job at any state (Cancel on its banner): a read is killed, and a video the job added in
    * the last 30 s is removed with its partial files. `{}` once the job is gone, or was already.
@@ -1586,17 +1780,17 @@ export interface MaglevEngineApi {
   /** Downloads the newest yt-dlp. `failed` is a normal answer (no network), not an error. */
   videoSitesUpdate(): Promise<EngineResult<{ status: 'updated' | 'current' | 'failed'; version: string | null }>>;
   pauseDownload(id: string): Promise<EngineResult>;
-  resumeDownload(id: string): Promise<EngineResult>;
+  resumeDownload(id: string): Promise<ResumeResult>;
   /** The same for a link download. */
-  resumeDownloadAnyway(id: string): Promise<EngineResult>;
+  resumeDownloadAnyway(id: string): Promise<ResumeResult>;
   /** Answers a download that waits on a file already in its folder (`DownloadSnapshot.existing`). */
   resolveExistingDownload(id: string, action: ExistingAnswer): Promise<EngineResult>;
-  /** After FILE_CHANGED this restarts from zero. */
-  retryDownload(id: string): Promise<EngineResult>;
+  /** After FILE_CHANGED this restarts from zero. `held` (and `forOthers`) as for `resumeDownload`: no room, kept as Storage full. */
+  retryDownload(id: string): Promise<ResumeResult>;
   removeDownload(id: string, deleteFiles: boolean): Promise<EngineResult>;
   /** Allows the download's host and pins its addresses. Does not retry: call `retryDownload` next. NOT_FOUND, INVALID_STATE (not LAN_ADDRESS), NETWORK (host does not resolve). */
   allowLanHost(id: string): Promise<EngineResult>;
-  /** Opens a finished download in another app. NO_APP when none can open it. */
+  /** Opens a finished download in another app. NO_APP when none can open it; PERMISSION when Maglev can't read the folder it is in. An APK goes to the system installer, which asks about "Install unknown apps" itself. */
   openDownload(id: string): Promise<EngineResult>;
   /** Opens the share sheet for a finished download. NOT_FOUND, INVALID_STATE (not finished). */
   shareDownload(id: string): Promise<EngineResult>;
@@ -1775,6 +1969,11 @@ export interface VideoQueueRequest {
     mp3Bitrate: 'variable' | '320' | '256' | '192' | '128' | '96';
   };
   folder?: string;
+  /**
+   * A playlist or album saved into a folder named after it: inside the type folder when Sort by type is on, else inside
+   * the download folder. Kept with the queue, so a Try again saves into the same folder. The engine cleans the name.
+   */
+  subfolder?: string;
   /** Every download the queue adds waits paused until `videoQueueStartAll`. Kept on disk with the queue. Restore sets it. */
   paused?: boolean;
   /** How the queue's reads use your account. A saved queue only ever holds `auto` or `off`. */
@@ -1790,7 +1989,17 @@ export interface VideoQueueRequest {
    * whatever `quality` says, and `'video'` is saved under its `title` (the name you typed and its place in the post).
    * Without `kind` an entry follows `quality` and the site's own title.
    */
-  entries: { id: string; title: string; url: string; kind?: 'photo' | 'video' }[];
+  entries: {
+    id: string;
+    title: string;
+    url: string;
+    kind?: 'photo' | 'video';
+    /** The entry's place in the playlist as digits ("01"): its file is named "01 - Title". */
+    number?: string;
+    /** The entry's place in the whole album or playlist (1-based) and the list's size: a song's track number in its tags. */
+    trackNumber?: number;
+    totalTracks?: number;
+  }[];
 }
 
 export type LinkEntryKind = 'video' | 'torrent' | 'file' | 'stream' | 'link';
@@ -1836,6 +2045,11 @@ export interface VideoQueueEntry {
   url: string;
   /** In a queue of a post's photos and videos (All): what the entry is; in a link batch, the entry's kind. Absent in any other queue. */
   kind?: 'photo' | 'video' | null | LinkEntryKind;
+  /** The playlist position ("01") the file name starts with, when the queue numbers its files. */
+  number?: string | null;
+  /** The entry's place in the album or playlist and the list's size, sent back on a Try again so a song keeps its track number. */
+  trackNumber?: number | null;
+  totalTracks?: number | null;
   result: VideoQueueEntryResult;
   /** The read's error code, set with `failed`. */
   code?: string | null;
@@ -1850,7 +2064,7 @@ export interface VideoQueue {
   id: string;
   title: string;
   pageUrl: string;
-  state: 'running' | 'stopped' | 'full' | 'done' | 'waitingNetwork' | 'undoing' | 'undone';
+  state: 'running' | 'stopped' | 'full' | 'done' | 'waitingNetwork' | 'undoing' | 'undone' | 'paused';
   /** True for an Add multiple links batch. Absent or false for a playlist queue. */
   batch?: boolean;
   /** Epoch ms when a batch was written. Transfers offers Undo until this plus the undo window. */
@@ -1873,19 +2087,23 @@ export interface VideoQueue {
   noSite?: boolean | null;
   /** True on a running queue that holds a grant to use your account (it shows Stop using my account). */
   usesAccount?: boolean;
+  /** True while the queue's notice is in the shade (or Android can't say): Transfers never clears its row then. */
+  noticeShowing?: boolean;
   /** What the queue was started with, so a plain Try again keeps it. */
   quality?: VideoQueueQuality;
   /** The audio settings an Audio queue started with, so a plain Try again keeps them. */
   audio?: VideoQueueRequest['audio'];
   signIn?: 'auto' | 'off';
   folder?: string | null;
+  /** The playlist's own folder, so a plain Try again keeps saving into it. */
+  subfolder?: string | null;
 }
 
 export interface VideoJob {
   id: string;
   url: string;
   title: string;
-  state: 'waiting' | 'reading' | 'adding' | 'failed';
+  state: 'waiting' | 'reading' | 'adding' | 'failed' | 'paused';
   /** Null until the job failed. */
   code: string | null;
   /** Kotlin's own text for the debug log. Never shown: the held line comes from `code` (and `site`, `source`). */
@@ -1900,6 +2118,15 @@ export interface VideoJob {
 /** How a read uses your account: `auto` (the list decides), `on` (this read, from a tap) or `off`. */
 export type SignInMode = 'auto' | 'on' | 'off';
 export type SignInSource = 'browser' | 'file';
+
+/** What `videoSitesPeek` knows about a YouTube video before the read. */
+export interface VideoSitePeek {
+  title: string;
+  /** The channel's name; null when YouTube gave none. */
+  channel: string | null;
+  /** An https picture on ytimg.com. */
+  thumbnail: string;
+}
 
 /** What a read's answer says about your account. */
 export interface SignInUse {

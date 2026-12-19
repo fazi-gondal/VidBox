@@ -47,13 +47,13 @@ function check(name, cond) {
   check('checkClipboard returns before reading when off', /checkClipboard = useCallback\(async \(\) => \{\s*\/\/ Off.*\n\s*if \(!getCatchCopiedLinks\(\)\) \{\s*setClipboardMagnet\(null\);\s*return;\s*\}\s*try \{\s*const content = await Clipboard/.test(ctx));
 
   const idx = read('app/(tabs)/index.tsx');
-  check('index routes through clipboardRoute', /router\.push\(clipboardRoute\(clipboardMagnet\)\)/.test(idx));
+  check('index routes through clipboardRoute', /openCopied\(clipboardMagnet\)/.test(idx) && /router\.push\(clipboardRoute\(link\)\)/.test(idx));
   check('Not now saves the text', /dismissClip\(clipboardMagnet\)/.test(idx));
   check('dismissed clip is not new', /isDismissedClip\(clipboardMagnet\)/.test(idx));
 
-  const chip = read('components/transfers/ClipboardChip.tsx');
-  check('chip uses prompt copy and label', /clipboardCopy\.title/.test(chip) && /clipboardLabel\(/.test(chip));
-  check('chip has both buttons', /clipboardCopy\.download/.test(chip) && /clipboardCopy\.notNow/.test(chip));
+  const chip = read('components/transfers/useMessageBar.ts');
+  check('the message bar item uses prompt copy and label', /clipboardCopy\.title/.test(chip) && /clipboardLabel\(/.test(chip));
+  check('the message bar item has both buttons', /clipboardCopy\.download/.test(chip) && /clipboardCopy\.notNow/.test(chip));
 
   const set = read('components/settings/ClipboardSetting.tsx');
   check('ClipboardSetting exported, no props', /export function ClipboardSetting\(\)/.test(set));

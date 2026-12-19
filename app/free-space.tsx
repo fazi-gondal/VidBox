@@ -10,7 +10,7 @@ import { storageCopy } from '../constants/copy';
 import { Button, EmptyBlock, IconButton, Screen } from '../components/ui';
 import { Checkbox } from '../components/detail/Checkbox';
 import { DeleteSheet } from '../components/transfers/DeleteSheet';
-import { buildFinishedRows, reserveBytes, selectedBytes, usableFree, type FinishedRow } from '../components/transfers/freeSpace';
+import { buildFinishedRows, guardReserveOf, selectedBytes, usableFree, type FinishedRow } from '../components/transfers/freeSpace';
 
 /**
  * Free up space: free space against the reserve, then finished
@@ -42,7 +42,7 @@ export default function FreeSpaceScreen() {
   }, [getFreeSpace, rows.length]);
 
   const free = usableFree(space);
-  const reserve = space ? reserveBytes(space.totalBytes) : null;
+  const reserve = space ? guardReserveOf(space) : null;
   const low = free !== null && reserve !== null && free < reserve;
   const bytes = selectedBytes(rows, selected);
 
@@ -163,7 +163,7 @@ const makeStyles = (c: ThemeColors) =>
     list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, paddingRight: spacing.sm },
     rowOn: { borderColor: c.accent },
-    rowText: { flex: 1, gap: 2 },
+    rowText: { flex: 1, gap: spacing.xs },
     name: { ...type.mono, fontSize: type.size.md, color: c.text },
     size: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
     bar: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.bg },

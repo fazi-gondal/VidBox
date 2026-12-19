@@ -16,6 +16,7 @@ import {
 } from 'maglev-engine';
 import { getBrowserPrefs, subscribeBrowserPrefs, updateBrowserPrefs } from '../prefs/browser.ts';
 import { filterConfigOf } from './catalog.ts';
+import { guardedFetch } from '../guardedFetch.ts';
 import { getUboLists, refreshUboCatalog, subscribeUboLists } from './catalogStore.ts';
 import { autoSwitchOn, limitedFeed, markApplied, parseLocale, withToggle, type FeedFetch, type PhoneLocale } from './uboCatalog.ts';
 
@@ -152,18 +153,22 @@ export function startFilters(): () => void {
   };
 }
 
-/** The catalog feed: React Native's fetch with a User-Agent, a 15 s abort and a 512 KB cap. */
-export const catalogFeed: FeedFetch = limitedFeed(((url, init) => fetch(url, init as RequestInit)) as FeedFetch);
+/**
+ * The catalog feed: a fetch whose redirects are judged hop by hop (no outside host may send it home), with a User-Agent, a
+ * 15 s abort and a 512 KB cap. No cookies: GitHub and jsDelivr need none.
+ */
+export const catalogFeed: FeedFetch = limitedFeed(((url, init) =>
+  guardedFetch(url, { headers: init?.headers, signal: init?.signal as AbortSignal | undefined, credentials: 'omit' })) as FeedFetch);
 
 /**
  * Update now. The catalog of lists refreshes after the lists, and only when the update was allowed to start (a failure
  * there leaves the copy in use and never fails the update). Resolves with the result native reports, or the failure.
  */
-export async function updateFiltersNow(): Promise<FilterResult<{ result: FilterUpdateResult }>> {
+export async function updateFiltersNow(opts: { background?: boolean } = {}): Promise<FilterResult<{ result: FilterUpdateResult }>> {
   // The update asks native first: native holds the Wi-Fi-only and VPN-only rules, and when one forbids the request
   // (BLOCKED) the catalog request must not go out either.
-  const res = await filtersUpdateNow();
-  if (!res.ok && res.code === 'BLOCKED') return res;
+  const res = await filtersUpdateNow(opts.background === true);
+  if (!res.ok && (res.code === 'BLOCKED' || res.code === 'WAITS_FOR_BROWSER')) return res;
   await refreshUboCatalog(catalogFeed).catch(() => false);
   return res;
 }

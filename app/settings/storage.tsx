@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import {
   DEFAULT_SORT_FOLDERS,
   maglevEngine,
@@ -8,12 +8,12 @@ import {
   type StorageStatus,
 } from 'maglev-engine';
 import { useSettings } from '../../context/SettingsContext';
-import { useMaglevEngine as useEngine } from '../../context/EngineContext';
+import { useEngineState } from '../../context/EngineContext';
 import { Banner, Button, ListRow, Toggle } from '../../components/ui';
 import { FocusAnchor, rowKey } from '../../components/settings/settingsFocus';
 import { Caption, Card, Section, SettingsPage, friendlyPath } from '../../components/settings/SettingsParts';
 import { RenameTypeFolderSheet } from '../../components/settings/RenameTypeFolderSheet';
-import { banners, notices, sortByTypeCopy } from '../../constants/copy';
+import { banners, notices, savedFoldersCopy, sortByTypeCopy } from '../../constants/copy';
 
 const hideCopy = {
   title: 'Hide from gallery',
@@ -23,7 +23,8 @@ const hideCopy = {
 
 export default function StorageSettings() {
   const { settings, updateSettings } = useSettings();
-  const { storageStatus: contextStorageStatus, defaultStoragePath } = useEngine();
+  const router = useRouter();
+  const { storageStatus: contextStorageStatus, defaultStoragePath } = useEngineState();
   const [liveStorageStatus, setLiveStorageStatus] = useState<StorageStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editingCategory, setEditingCategory] = useState<SortCategoryId | null>(null);
@@ -101,9 +102,9 @@ export default function StorageSettings() {
     <SettingsPage title="Storage">
       <Stack.Screen options={{ headerShown: false }} />
       {storageStatus?.safLost ? (
-        <Banner tone="danger" title={banners.storage.folderAccessLost.title} body={banners.storage.folderAccessLost.body} actionLabel="Pick again" onAction={change} />
+        <Banner tone="danger" title={banners.storage.folderAccessLost.title} body={banners.storage.folderAccessLost.body} actionLabel="Pick again" onAction={change} actionBeside />
       ) : storageStatus?.fallback ? (
-        <Banner tone="warning" title={banners.storage.appStorageFallback.title} body={banners.storage.appStorageFallback.body} actionLabel="Choose folder" onAction={change} />
+        <Banner tone="info" title={banners.storage.appStorageFallback.title} body={banners.storage.appStorageFallback.body} actionLabel="Choose folder" onAction={change} actionBeside />
       ) : unwritableFolder ? (
         <Banner
           tone="warning"
@@ -111,6 +112,7 @@ export default function StorageSettings() {
           body={sortByTypeCopy.unwritableBanner.body(rootLeaf)}
           actionLabel={sortByTypeCopy.unwritableBanner.action}
           onAction={() => setEditingCategory(unwritableFolder.id)}
+          actionBeside
         />
       ) : null}
       {error ? <Banner tone="danger" title={error} actionLabel="Retry" onAction={change} /> : null}
@@ -163,6 +165,15 @@ export default function StorageSettings() {
           </Card>
         </Section>
       </FocusAnchor>
+      <Card>
+        <ListRow
+          icon="folder"
+          title={savedFoldersCopy.title}
+          subtitle={savedFoldersCopy.subtitle}
+          value={String(settings.storage.savedFolders.length)}
+          onPress={() => router.push('/settings/saved-folders' as never)}
+        />
+      </Card>
       <Card>
         <ListRow
           title={hideCopy.title}

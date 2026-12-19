@@ -73,17 +73,37 @@ object VideoWork {
         readingCache = null
     }
 
-    /** True while a queue runs or a job waits: the foreground service keeps running and a restart picks them up. */
-    fun busy(c: Context): Boolean = busyCache ?: synchronized(lock) {
-        // Under the lock every write takes, so a write can't land between reading the files and caching the answer.
-        val now = try {
-            // `undoing` is live: the runner finishes an Undo's removes after a restart.
-            all(c).any { (it.optString("kind") == "queue" && it.optString("state") in setOf("running", "undoing")) || (it.optString("kind") == "job" && it.optString("state") in setOf("waiting", "reading", "adding")) }
-        } catch (t: Throwable) {
-            false
+    /** A queue that runs or a job that waits: the foreground service keeps running and a restart picks it up. */
+    private fun isBusy(it: JSONObject): Boolean =
+        // `undoing` is live: the runner finishes an Undo's removes after a restart.
+        (it.optString("kind") == "queue" && it.optString("state") in setOf("running", "undoing")) ||
+            (it.optString("kind") == "job" && it.optString("state") in setOf("waiting", "reading", "adding"))
+
+    /**
+     * True while a queue runs or a job waits, leaving out the ids in [held] (what Stop Maglev holds): the foreground
+     * service keeps running and a restart picks them up.
+     */
+    fun busy(c: Context, held: Set<String> = emptySet()): Boolean {
+        if (held.isNotEmpty()) return synchronized(lock) {
+            try { all(c).any { isBusy(it) && it.optString("id") !in held } } catch (t: Throwable) { false }
         }
-        busyCache = now
-        now
+        return busyCache ?: synchronized(lock) {
+            // Under the lock every write takes, so a write can't land between reading the files and caching the answer.
+            val now = try { all(c).any { isBusy(it) } } catch (t: Throwable) { false }
+            busyCache = now
+            now
+        }
+    }
+
+    /**
+     * The ids Stop Maglev holds: every queue and job with work left, also a queue waiting for Wi-Fi (Wi-Fi coming back
+     * must not start it). Call under [lock].
+     */
+    fun liveIds(c: Context): Set<String> = try {
+        all(c).filter { isBusy(it) || (it.optString("kind") == "queue" && it.optString("state") == "waitingNetwork") }
+            .map { it.optString("id") }.toSet()
+    } catch (t: Throwable) {
+        emptySet()
     }
 
     /**
@@ -108,44 +128,81 @@ object VideoWork {
         url.take(40)
     }
 
-    /** Starts the runners for whatever is on disk. Safe to call any number of times. */
+    /**
+     * Starts the runners for whatever is on disk. What Stop Maglev holds (EngineHost.videoHeld) is skipped by them and
+     * waits until you resume it. Safe to call any number of times.
+     */
     fun resume(c: Context) {
         PlaylistQueue.kick(c.applicationContext)
         VideoJobs.resume(c.applicationContext)
     }
 
+    /**
+     * `videoWorkResume(id)`: Resume on a queue or job Stop Maglev left paused carries on that one only; the others stay
+     * held. With no id, every held item carries on, as Resume all does.
+     */
+    fun resumeHeld(c: Context, id: String?): Map<String, Any?> {
+        com.maglev.engine.EngineHost.releaseVideoHold(c, id?.takeIf { it.isNotEmpty() })
+        return mapOf("ok" to true)
+    }
+
     /** `videoWorkList()`: the queues and jobs that still have something to show, for Transfers. */
     fun list(c: Context): Map<String, Any?> {
         val items = synchronized(lock) { all(c) }
+        val showing = VideoNotices.showingIds(c)
+        // What Stop Maglev holds doesn't run, so Transfers must not say it does. Held items are reported as `paused` (the
+        // saved state stays as it is on disk, for the Resume that carries them on).
+        val heldIds = com.maglev.engine.EngineHost.videoHeldIds(c)
+        val heldQueue = setOf("running", "waitingNetwork", "undoing")
+        val heldJob = setOf("waiting", "reading", "adding")
         // `usesAccount`: the queue has a grant to use your account, so its card on Transfers offers Stop using my account.
         val queues = items.filter { it.optString("kind") == "queue" }.map {
             val row = LinkedHashMap(PlaylistQueue.toMap(it))
-            row["usesAccount"] = it.optString("state") == "running" && try {
+            val held = it.optString("id") in heldIds
+            if (held && it.optString("state") in heldQueue) row["state"] = "paused"
+            // Its result notice is still in the shade (unknown counts as showing): Transfers keeps its row, so the
+            // notice's Show details still finds the queue.
+            row["noticeShowing"] = showing?.contains(VideoNotices.idFor(it.optString("id"))) ?: true
+            row["usesAccount"] = it.optString("state") == "running" && !held && try {
                 com.maglev.engine.videosites.signin.SignInGrants.sitesOf(c, it.optString("id")).isNotEmpty()
             } catch (_: Throwable) {
                 false
             }
             row
         }
-        val jobs = items.filter { it.optString("kind") == "job" }.map { VideoJobs.toMap(it) }
-        return mapOf("ok" to true, "queues" to queues, "jobs" to jobs)
+        val jobs = items.filter { it.optString("kind") == "job" }.map {
+            val row = LinkedHashMap(VideoJobs.toMap(it))
+            if (it.optString("id") in heldIds && it.optString("state") in heldJob) row["state"] = "paused"
+            row
+        }
+        return mapOf("ok" to true, "queues" to queues, "jobs" to jobs, "held" to heldIds.isNotEmpty())
     }
 
     /**
      * True when [saved], a download's `page_url`, is the page link [url]. The engine saves a page link with a
-     * secret-looking query (or a user name and password) cut down to scheme, host and path, so a plain comparison would
-     * miss it after a restart and the entry would be added twice. Mirrors the engine's `has_secret_query` and `safe_url`.
+     * secret-looking query (or a user name and password) without the secret keys, the fragment and the login, so a plain
+     * comparison would miss it after a restart and the entry would be added twice. Builds before kept no query at all
+     * then, so a saved link with no query matches too. Mirrors the engine's `is_secret_key` and `persisted_page_url`.
      */
     fun pageLinkMatches(saved: String?, url: String): Boolean {
         if (saved.isNullOrEmpty()) return false
         if (saved == url) return true
         val u = try { java.net.URI(url) } catch (t: Throwable) { return false }
+        val s = try { java.net.URI(saved) } catch (t: Throwable) { return false }
         val host = u.host ?: return false
         val login = !u.rawUserInfo.isNullOrEmpty()
         if (!login && !hasSecretQuery(u.rawQuery)) return false
-        val port = if (u.port >= 0) ":${u.port}" else ""
-        return saved == "${u.scheme}://$host$port${u.rawPath ?: ""}"
+        if (s.scheme != u.scheme || s.host != host || s.port != u.port || (s.rawPath ?: "") != (u.rawPath ?: "")) return false
+        val kept = pairsOf(u.rawQuery).filter { !isSecretKey(it.first) }
+        val savedPairs = pairsOf(s.rawQuery)
+        return savedPairs.isEmpty() || savedPairs == kept
     }
+
+    /** A query's pairs, decoded the way the engine's URL parser encodes them (`+` is a space). */
+    private fun pairsOf(rawQuery: String?): List<Pair<String, String>> =
+        rawQuery.orEmpty().split('&').filter { it.isNotEmpty() }.map { decode(it.substringBefore('=')) to decode(it.substringAfter('=', "")) }
+
+    private fun decode(s: String): String = try { java.net.URLDecoder.decode(s, "UTF-8") } catch (t: Throwable) { s }
 
     private val SECRET_WORDS = setOf(
         "token", "secret", "password", "passwd", "pwd", "signature", "sig", "credential", "credentials", "session",
@@ -153,17 +210,12 @@ object VideoWork {
     )
     private val SECRET_PARTS = listOf("token", "apikey", "signature", "secret", "password")
 
-    private fun hasSecretQuery(rawQuery: String?): Boolean {
-        if (rawQuery.isNullOrEmpty()) return false
-        return rawQuery.split('&').any { pair ->
-            val k = try {
-                java.net.URLDecoder.decode(pair.substringBefore('='), "UTF-8").lowercase()
-            } catch (t: Throwable) {
-                pair.substringBefore('=').lowercase()
-            }
-            k.startsWith("x-amz-") || k.startsWith("x-goog-") || SECRET_PARTS.any { k.contains(it) } ||
-                k.split(Regex("[^a-z0-9]")).any { it in SECRET_WORDS }
-        }
+    private fun hasSecretQuery(rawQuery: String?): Boolean = pairsOf(rawQuery).any { isSecretKey(it.first) }
+
+    private fun isSecretKey(key: String): Boolean {
+        val k = key.lowercase()
+        return k.startsWith("x-amz-") || k.startsWith("x-goog-") || SECRET_PARTS.any { k.contains(it) } ||
+            k.split(Regex("[^a-z0-9]")).any { it in SECRET_WORDS }
     }
 
     /** Forgets a finished queue or a failed job. A running queue or a waiting job is refused. */

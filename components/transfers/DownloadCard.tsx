@@ -15,7 +15,7 @@ import { CARD_HEIGHT, NAME_LINE, cardMinHeights } from '../TransferCard';
 import { DEFAULT_NAME_LINES, type NameLines } from '../../utils/prefs/transfers';
 import { useBlockContext } from '../../utils/blocks/useActiveBlocks';
 import { SwipeRow } from './SwipeRow';
-import { swipePlan } from './swipe';
+import { swipePlan, SELECT_HOLD_MS } from './swipe';
 import { SubtitleCardIcon } from '../subtitles/SubtitleCardIcon';
 import { sameCardIcon, type CardIconModel } from '../subtitles/flow';
 import { downloadCardGlyph } from '../../utils/cardIcon';
@@ -48,7 +48,9 @@ export interface DownloadCardProps {
 function toneFor(d: DownloadSnapshot): ProgressTone {
   switch (d.state) {
     case 'finished':
-      return 'seed';
+      // Still moving into the chosen folder: the row says "Finishing", so the bar is still a download's.
+      if (d.copyFailed || d.fileMissing) return 'error';
+      return d.copyPending ? 'download' : 'seed';
     case 'paused':
       return 'paused';
     case 'error':
@@ -74,7 +76,6 @@ function DownloadCardImpl({ download: d, onPress, onAction: onActionProp, select
     else onActionProp(dl, a);
   };
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const heights = useMemo(() => cardMinHeights(nameLines), [nameLines]);
   const etaRef = useRef<string | null>(null);
   const etaLabel = formatEta(d.state === 'downloading' ? d.eta : -1, etaRef.current);
   etaRef.current = etaLabel === '—' ? null : etaLabel;
@@ -87,8 +88,19 @@ function DownloadCardImpl({ download: d, onPress, onAction: onActionProp, select
   const status = boosting && baseStatus.slot === 'speed' ? { ...baseStatus, bolt: true } : baseStatus;
   const pct = Math.round(downloadProgress(d) * 100);
   const indeterminate = isIndeterminate(d);
-  const [finishing, endFinish] = useFinishMoment(d.id, d.state === 'downloading' || d.state === 'verifying', d.state === 'finished', selectionMode);
+  const [finishing, endFinish] = useFinishMoment(
+    d.id,
+    d.state === 'downloading' || d.state === 'verifying' || (d.state === 'finished' && !!d.copyPending),
+    d.state === 'finished' && !d.copyPending && !d.copyFailed,
+    selectionMode,
+  );
 
+  // The subtitle icon and the action button share one column, each with its own 44 dp touch area.
+  const hasSub = !!subtitle && !!onSubtitles && !selectionMode;
+  const hasAct = (!!action || finishing) && !selectionMode;
+  // The height follows the icon alone, so a card does not jump when its button goes or a selection starts.
+  const tall = !!subtitle && !!onSubtitles;
+  const heights = useMemo(() => cardMinHeights(nameLines, tall), [nameLines, tall]);
   const swipe = swipePlan({ action, busy: false, selectionMode, enabled: swipeEnabled });
   const onSwipeRight = () => {
     if (action) onAction(d, action);
@@ -98,6 +110,7 @@ function DownloadCardImpl({ download: d, onPress, onAction: onActionProp, select
       <PressableScale
         onPress={() => onPress(d.id)}
         onLongPress={onLongPress ? () => onLongPress(d.id) : undefined}
+        delayLongPress={SELECT_HOLD_MS}
         scaleTo={0.99}
         accessibilityRole="button"
         accessibilityLabel={`${d.name}, ${status.text}, ${downloadProgressLabel(d)}${selectionMode && selected ? ', selected' : ''}`}
@@ -131,15 +144,15 @@ function DownloadCardImpl({ download: d, onPress, onAction: onActionProp, select
         <StatusLine status={status} />
         </View>
       </PressableScale>
-      {subtitle && onSubtitles && !selectionMode ? (
-        <View style={styles.subtitleAnchor}>
-          <SubtitleCardIcon model={subtitle} onPress={() => onSubtitles(d.id)} />
-        </View>
-      ) : null}
-      {(action || finishing) && !selectionMode ? (
-        <View style={styles.actionAnchor}>
-          {action ? <IconButton icon={action.icon} accessibilityLabel={`${action.label} ${d.name}`} onPress={() => onAction(d, action)} /> : null}
-          {finishing ? <FinishFlip key={d.id} color={colors.accentText} cover={colors.surface} onDone={endFinish} /> : null}
+      {hasSub || hasAct ? (
+        <View pointerEvents="box-none" style={[styles.actionColumn, hasSub && !hasAct && styles.columnTop]}>
+          {hasSub && subtitle && onSubtitles ? <SubtitleCardIcon model={subtitle} onPress={() => onSubtitles(d.id)} /> : null}
+          {hasAct ? (
+            <View style={styles.actionSlot}>
+              {action ? <IconButton icon={action.icon} accessibilityLabel={`${action.label} ${d.name}`} onPress={() => onAction(d, action)} /> : null}
+              {finishing ? <FinishFlip key={d.id} color={colors.accentText} cover={colors.surface} onDone={endFinish} /> : null}
+            </View>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -188,6 +201,7 @@ function same(a: DownloadCardProps, b: DownloadCardProps): boolean {
     !!x.audioConvert === !!y.audioConvert &&
     x.fileMissing === y.fileMissing &&
     x.copyFailed === y.copyFailed &&
+    x.copyPending === y.copyPending &&
     x.activeSecs === y.activeSecs &&
     x.finishedAt === y.finishedAt
   );
@@ -217,8 +231,11 @@ const makeStyles = (c: ThemeColors) =>
     },
     rail: { width: 24, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
     body: { flex: 1, gap: spacing.sm, justifyContent: 'space-between' },
-    actionAnchor: { position: 'absolute', right: spacing.sm, top: '50%', marginTop: -22, width: touch.min, height: touch.min },
-    subtitleAnchor: { position: 'absolute', right: spacing.sm + 8, top: 4, width: 28, height: 28 },
+    // The right-hand column: its items are centred on the card, so a lone action sits where it always did and a
+    // subtitle icon above it moves both together. The column lets touches through where it holds nothing.
+    actionColumn: { position: 'absolute', right: spacing.sm, top: 0, bottom: 0, width: touch.min, justifyContent: 'center', gap: spacing.xs },
+    columnTop: { justifyContent: 'flex-start' },
+    actionSlot: { width: touch.min, height: touch.min },
     cardSelected: { borderColor: c.accent, backgroundColor: alpha(c.accent, 0.08) },
     name: { ...type.mono, fontSize: type.size.md, lineHeight: NAME_LINE, color: c.text, flex: 1 },
   });

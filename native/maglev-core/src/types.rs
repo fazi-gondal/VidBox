@@ -61,6 +61,8 @@ pub struct Snapshot {
     /// Per-torrent limits in bytes per second. 0 = none.
     pub down_limit_bps: u64,
     pub up_limit_bps: u64,
+    /// This torrent's own "Stop when done" choice, or null when it follows Settings.
+    pub stop_when_done: Option<bool>,
     /// 0 to 1 by bytes while the state is `MOVING`, otherwise null.
     pub move_progress: Option<f64>,
     /// Health tag, or null.
@@ -78,6 +80,9 @@ pub struct Snapshot {
     pub ready_files: Option<ReadyFiles>,
     /// While `files_mismatch` holds the torrent: the indices of the files that were there and don't match.
     pub mismatch_files: Vec<u32>,
+    /// While `files_missing` holds the torrent: how many files are gone from disk. 0 when the engine hasn't counted
+    /// them yet, and whenever the torrent isn't held. The card says "2 files missing" from it.
+    pub missing_files: u32,
     /// While the check of files that were already there hasn't ended: their indices, so the page can list them.
     pub checking_files: Vec<u32>,
     /// True while another app's files are being taken over (Continue): the card offers Cancel.
@@ -115,6 +120,8 @@ pub struct Snapshot {
     pub bytes_wifi: u64,
     /// The same on a metered link.
     pub bytes_mobile: u64,
+    /// Downloaded payload bytes fetched over mobile data by Boost (a subset of `bytes_mobile`).
+    pub boost_mobile_bytes: u64,
     /// Type folder segment chosen for this torrent, or None when unsorted.
     pub sorted_into: Option<String>,
     /// True when Maglev fell back to the root download folder because the type folder wasn't writable.

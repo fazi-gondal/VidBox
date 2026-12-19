@@ -76,7 +76,8 @@ async function main() {
   check('download Storage full: same as the torrent', ds.lead === 'Storage full' && ds.pct === '38%' && ds.tone === 'danger' && /^\d.* of ~?\d/.test(ds.value) && !('sub' in ds), JSON.stringify(ds));
   const da = dcopy.downloadActions(dl)[0];
   const ta = model.torrentCardAction(tor);
-  check('download Storage full action is Free up space, like the torrent', da && da.kind === 'freeSpace' && da.label === 'Free up space' && ta.kind === 'freeSpace' && da.icon === ta.icon, JSON.stringify(da));
+  const dfree = dcopy.downloadActions(dl)[1];
+  check('Storage full offers Resume first on both, the download also Free up space', da.kind === 'resume' && ta.kind === 'resume' && da.icon === ta.icon && dfree && dfree.kind === 'freeSpace' && dfree.label === 'Free up space', JSON.stringify([da, dfree]));
   check('freeSpace routes to /free-space', dcopy.actionRoute('freeSpace') === '/free-space');
 
   // Screen-reader progress for a link download uses the known size.
@@ -191,7 +192,7 @@ async function main() {
     check('a record counts for a folder only when it names it, or has no folder and a finished copy into it is on file', /recordedTree == tree/.test(inFn) && /wasCopiedIn\(context, id, tree\)/.test(inFn) && /else emptyMap\(\)/.test(inFn));
     check('wasCopiedIn matches the folder exactly', /fun wasCopiedIn\(/.test(sm) && /endsWith\("\|\$tree"\)/.test(sm));
     check('a redone copy ignores a record made for another folder', /copiedFilesIn\(c, id, tree\.toString\(\)\)/.test(copyOne) && !/StorageManager\.copiedFiles\(c, id\)/.test(copyOne) && /recordCopiedFile\(c, id, rel, it, tree\.toString\(\)\)/.test(copyOne) && /recordCopiedFile\(c, id, rel, written, tree\.toString\(\)\)/.test(copyOne));
-    check('freeing staged files only trusts a record of the folder it checks', /copiedFilesIn\(context, it, tree\.toString\(\)\)/.test(sm));
+    check('freeing staged files only trusts a record of the folder it checks', /customUri\(context\)\?\.let \{ copiedFilesIn\(context, id, it\) \}/.test(sm));
     check('Remove file reads only a record of the current folder', /copiedFilesIn\(c, id, treeStr\)/.test(rm) && !/StorageManager\.copiedFiles\(c, id\)/.test(rm));
     const cd = sm.slice(sm.indexOf('fun copiesToDelete('), sm.indexOf('fun recordCopiedFile(') );
     check('Delete with files uses the record\'s own folder, only while access is held, and nothing otherwise', /copiedFilesTree\(context, id\)/.test(cd) && /wasCopiedIn\(context, id, it\)/.test(cd) && /hasPersistedPermission\(context, tree\)\) return null/.test(cd) && /\?: return null/.test(cd));
