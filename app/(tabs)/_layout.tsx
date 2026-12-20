@@ -94,43 +94,45 @@ function TabButton({
         onPressOut?.(e);
       }}
     >
-      <Animated.View style={[styles.iconWrap, { transform: [{ translateY: anim.sinkY }] }]}>
-        <Animated.View style={[styles.pill, { opacity: focus, transform: [{ scaleX: anim.pillScaleX }] }]} />
-        <View style={styles.glyph}>
-          <Animated.View style={{ opacity: anim.off }}>
-            {hasGlyph ? (
-              <TabGlyph name={icon as TabGlyphName} color={colors.textMuted} progress={move} />
-            ) : (
-              <PixelIcon name={icon as PixelIconName} size={ICON} color={colors.textMuted} />
-            )}
-          </Animated.View>
-          <Animated.View style={[StyleSheet.absoluteFill, { opacity: focus }]}>
-            {hasGlyph ? (
-              <TabGlyph name={icon as TabGlyphName} color={colors.accentText} progress={move} />
-            ) : (
-              <PixelIcon name={icon as PixelIconName} size={ICON} color={colors.accentText} />
-            )}
-          </Animated.View>
-        </View>
-        {badgeText ? (
-          <View style={styles.badge} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-            <Animated.Text numberOfLines={1} allowFontScaling={false} style={styles.badgeText}>
-              {badgeText}
-            </Animated.Text>
+      <Animated.View style={[styles.topBar, { opacity: focus, transform: [{ scaleX: anim.pillScaleX }] }]} />
+      <Animated.View style={[styles.activeWrap, { transform: [{ translateY: anim.sinkY }] }]}>
+        <Animated.View style={[styles.pill, { opacity: focus }]} />
+        <View style={styles.row}>
+          <View style={styles.glyph}>
+            <Animated.View style={{ opacity: anim.off }}>
+              {hasGlyph ? (
+                <TabGlyph name={icon as TabGlyphName} color={colors.textMuted} progress={move} />
+              ) : (
+                <PixelIcon name={icon as PixelIconName} size={ICON} color={colors.textMuted} />
+              )}
+            </Animated.View>
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: focus }]}>
+              {hasGlyph ? (
+                <TabGlyph name={icon as TabGlyphName} color={colors.accentText} progress={move} />
+              ) : (
+                <PixelIcon name={icon as PixelIconName} size={ICON} color={colors.accentText} />
+              )}
+            </Animated.View>
           </View>
-        ) : dot && !focused ? (
-          <View style={styles.dot} pointerEvents="none" importantForAccessibility="no-hide-descendants" />
-        ) : null}
+          {badgeText ? (
+            <View style={styles.badge} pointerEvents="none" importantForAccessibility="no-hide-descendants">
+              <Animated.Text numberOfLines={1} allowFontScaling={false} style={styles.badgeText}>
+                {badgeText}
+              </Animated.Text>
+            </View>
+          ) : dot && !focused ? (
+            <View style={styles.dot} pointerEvents="none" importantForAccessibility="no-hide-descendants" />
+          ) : null}
+        </View>
+        <View style={styles.labelWrap}>
+          <Animated.Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} style={[styles.label, styles.labelOn, { opacity: focus }]}>
+            {title}
+          </Animated.Text>
+          <Animated.Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} style={[styles.label, styles.labelOff, { opacity: anim.off }]}>
+            {title}
+          </Animated.Text>
+        </View>
       </Animated.View>
-      {/* Bold sits in flow (it is the wider of the two) so the regular copy always fits over it. */}
-      <View style={styles.labelWrap}>
-        <Animated.Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} style={[styles.label, styles.labelOn, { opacity: focus }]}>
-          {title}
-        </Animated.Text>
-        <Animated.Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} style={[styles.label, styles.labelOff, { opacity: anim.off }]}>
-          {title}
-        </Animated.Text>
-      </View>
     </Pressable>
   );
 }
@@ -164,16 +166,18 @@ export default function TabLayout() {
     />
   );
 
-  // One Tabs.Screen per tab, rendered in the saved order (the bar follows child order). A tab that
-  // is off, or the Assistant while Settings > Assistant is off, has href null and no button.
-  const shown = visibleTabs(prefs, { assistantEnabled: assistant.enabled });
+  // 4 primary tabs matching VidBox redesign: Home, Downloads, Convert, Settings.
+  // Torrent Search and Feeds are hidden behind FEATURES.torrents so they can be re-enabled later.
+  const shown: TabId[] = ['index', 'downloads', 'convert', 'settings'];
   const screens: Record<TabId, React.ReactElement> = {
-    index: tab('index', 'Transfers', 'tab-transfers', !shown.includes('index')),
-    search: tab('search', 'Search', 'tab-search', !shown.includes('search')),
-    feeds: tab('feeds', 'Feeds', 'tab-feeds', !shown.includes('feeds'), true, feedsNew),
-    settings: tab('settings', 'Settings', 'tab-settings', !shown.includes('settings'), true),
-    assistant: tab('assistant', 'Assistant', 'tab-assistant', !shown.includes('assistant'), false, 0, unseenReply),
-    browse: tab('browse', 'Browser', 'tab-browse', !shown.includes('browse')),
+    index: tab('index', 'Home', 'tab-transfers', false),
+    downloads: tab('downloads', 'Downloads', 'download', false, false, feedsNew),
+    convert: tab('convert', 'Convert', 'stream', false),
+    settings: tab('settings', 'Settings', 'tab-settings', false, true),
+    search: tab('search', 'Search', 'tab-search', true),
+    feeds: tab('feeds', 'Feeds', 'tab-feeds', true),
+    assistant: tab('assistant', 'Assistant', 'tab-assistant', true, false, 0, unseenReply),
+    browse: tab('browse', 'Browser', 'tab-browse', true),
   };
 
   // If the tab being shown is turned off, go to Transfers. Only a change of the bar triggers this,
@@ -231,7 +235,7 @@ export default function TabLayout() {
         would run the search again on return) or Assistant (a running turn keeps streaming and
         updating its steps while another tab is open).
       */}
-      {prefs.order.map((id) => screens[id])}
+      {(['index', 'downloads', 'convert', 'settings', 'search', 'feeds', 'assistant', 'browse'] as TabId[]).map((id) => screens[id])}
     </Tabs>
   );
 }
@@ -239,14 +243,30 @@ export default function TabLayout() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     // Overrides the library's top-aligned, padded column so the content centres in the bar.
-    button: { justifyContent: 'center', alignItems: 'center', padding: 0 },
-    iconWrap: { alignItems: 'center', justifyContent: 'center', width: PILL_W, height: PILL_H },
+    button: { justifyContent: 'center', alignItems: 'center', paddingVertical: 6, paddingHorizontal: 4 },
+    topBar: {
+      width: 28,
+      height: 3,
+      borderRadius: 999,
+      backgroundColor: c.accent,
+      marginBottom: 4,
+    },
+    activeWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 10,
+    },
+    row: { alignItems: 'center', justifyContent: 'center' },
     pill: {
       position: 'absolute',
-      width: PILL_W,
-      height: PILL_H,
-      borderRadius: 8, // design-exception: half of the fixed 16 px badge height
-      backgroundColor: withAlpha(c.accent, 0.16),
+      top: -4,
+      bottom: -22,
+      left: -14,
+      right: -14,
+      borderRadius: 10,
+      backgroundColor: c.surfaceRaised,
     },
     // Neutral pill (text on bg) so lime stays with the active tab. Sits on the icon's top-right.
     badge: {

@@ -63,10 +63,9 @@ export interface HeaderBarProps {
   cruising?: boolean;
 }
 
-export function HeaderBar({ actions, selection, cruising = false }: HeaderBarProps) {
-  const { colors } = useTheme();
+export function HeaderBar({ actions, selection }: HeaderBarProps) {
+  const { colors, dark, toggleMode } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const dash = useCruiseBurst(cruising);
 
   if (selection) {
     return (
@@ -89,13 +88,19 @@ export function HeaderBar({ actions, selection, cruising = false }: HeaderBarPro
   return (
     <View style={styles.bar}>
       <View style={styles.brand}>
-        <MaglevMark height={22} cruising={dash} tappable arrive />
-        {/* A logo, not reading text: past this size it would run into the buttons on a narrow phone. */}
         <Text style={styles.brandTitle} numberOfLines={1} maxFontSizeMultiplier={1.35} accessibilityRole="header">
-          VIDBOX
+          <Text style={{ color: colors.text }}>Vid</Text>
+          <Text style={{ color: colors.accent }}>Box</Text>
         </Text>
       </View>
-      <View style={styles.actions}>{actions}</View>
+      <View style={styles.actions}>
+        {actions}
+        <IconButton
+          icon={dark ? 'moon' : 'sun'}
+          accessibilityLabel={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+          onPress={toggleMode}
+        />
+      </View>
     </View>
   );
 }
@@ -111,9 +116,8 @@ const makeStyles = (c: ThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: c.border,
     },
-    // zIndex: the mark flies over the action buttons when tapped.
-    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.sm, zIndex: 1 },
-    brandTitle: { ...type.brand, fontSize: type.size.base, color: c.text },
+    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.sm },
+    brandTitle: { ...type.brand, fontSize: 20, color: c.text }, // design-exception: matches VidSaver headline_md appbar title
     actions: { flexDirection: 'row', alignItems: 'center' },
     selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginLeft: spacing.xs },
   });

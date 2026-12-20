@@ -63,6 +63,7 @@
     "expo-status-bar": "~58.0.4",
     "expo-task-manager": "~58.0.13",
     "expo-web-browser": "~58.1.0",
+    "lucide-react-native": "^1.94.0",
     "maglev-engine": "file:./modules/maglev-engine",
     "munim-ffmpeg": "^0.10.1",
     "react": "19.3.1",

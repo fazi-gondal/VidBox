@@ -5,19 +5,19 @@
  * assistant exists, this list only decides where its tab sits and whether it shows.
  */
 
-export type TabId = 'index' | 'search' | 'feeds' | 'settings' | 'assistant' | 'browse';
+export type TabId = 'index' | 'downloads' | 'convert' | 'search' | 'feeds' | 'settings' | 'assistant' | 'browse';
 
 /** Every tab, in the order ids were added. Stored prefs that miss an id get it appended in this order. */
-const TAB_IDS: readonly TabId[] = ['index', 'search', 'feeds', 'settings', 'assistant', 'browse'];
+const TAB_IDS: readonly TabId[] = ['index', 'downloads', 'convert', 'search', 'feeds', 'settings', 'assistant', 'browse'];
 
 /** Tabs that cannot be hidden. */
-export const LOCKED_TABS: readonly TabId[] = ['index', 'settings'];
+export const LOCKED_TABS: readonly TabId[] = ['index', 'downloads', 'convert', 'settings'];
 
-/** The bar a new install starts with: Browser takes the place Feeds had. */
-const DEFAULT_ORDER: readonly TabId[] = ['index', 'search', 'browse', 'settings', 'assistant', 'feeds'];
+/** The bar a new install starts with: 4 tabs matching the VidBox redesign (Home, Downloads, Convert, Settings). */
+const DEFAULT_ORDER: readonly TabId[] = ['index', 'downloads', 'convert', 'settings', 'search', 'browse', 'assistant', 'feeds'];
 
-/** Off on a new install. */
-const HIDDEN_BY_DEFAULT: readonly TabId[] = ['feeds'];
+/** Off on a new install (torrent search & feeds hidden by default). */
+const HIDDEN_BY_DEFAULT: readonly TabId[] = ['search', 'feeds', 'browse', 'assistant'];
 
 /**
  * What an install that already saved prefs gets for a tab it has not seen. Empty today: Browser's

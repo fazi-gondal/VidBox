@@ -24,6 +24,9 @@ export const FONT_NAMES = {
   interMedium: 'InterMedium',
   interSemiBold: 'InterSemiBold',
   interBold: 'InterBold',
+  /** Space Grotesk faces (VidSaver Nocturnal Studio headlines). */
+  spaceGroteskSemiBold: 'SpaceGroteskSemiBold',
+  spaceGroteskBold: 'SpaceGroteskBold',
   /** The year share card's big number only (shareCardType in theme.ts). */
   interExtraBold: 'InterExtraBold',
 } as const;
@@ -35,8 +38,8 @@ const N = FONT_NAMES;
 
 export const fontFamilies: Record<FontStyleName, Record<FontSlot, string>> = {
   clean: {
-    brand: N.silkscreen,
-    heading: N.interBold,
+    brand: N.spaceGroteskBold,
+    heading: N.spaceGroteskSemiBold,
     mono: N.interMedium,
     monoBold: N.interSemiBold,
     body: N.inter,

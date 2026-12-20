@@ -11,10 +11,10 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "vidbox",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#05070A"
+      "backgroundColor": "#111318"
     },
     "ios": {
       "supportsTablet": false,
@@ -25,7 +25,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#0B2A30"
+        "backgroundColor": "#FF5C49"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.vidbox",
@@ -48,65 +48,10 @@
       ],
       "intentFilters": [
         {
-          "action": "VIEW",
-          "data": [
-            {
-              "scheme": "magnet"
-            }
-          ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
-        },
-        {
-          "action": "VIEW",
-          "data": [
-            {
-              "mimeType": "application/x-bittorrent"
-            },
-            {
-              "mimeType": "application/x-torrent"
-            },
-            {
-              "scheme": "file",
-              "pathPattern": ".*\\.torrent"
-            },
-            {
-              "scheme": "content",
-              "pathPattern": ".*\\.torrent"
-            }
-          ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
-        },
-        {
           "action": "SEND",
           "data": [
             {
               "mimeType": "text/plain"
-            },
-            {
-              "mimeType": "application/x-bittorrent"
-            },
-            {
-              "mimeType": "application/x-torrent"
-            }
-          ],
-          "category": [
-            "DEFAULT"
-          ]
-        },
-        {
-          "action": "SEND_MULTIPLE",
-          "data": [
-            {
-              "mimeType": "application/x-bittorrent"
-            },
-            {
-              "mimeType": "application/x-torrent"
             }
           ],
           "category": [
@@ -128,10 +73,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#05070A",
+          "backgroundColor": "#F8F9FF",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#05070A"
+            "backgroundColor": "#111318"
           }
         }
       ],
@@ -208,6 +153,24 @@
                 "fontDefinitions": [
                   {
                     "path": "./node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "SpaceGroteskSemiBold",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/SpaceGrotesk-SemiBold.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "SpaceGroteskBold",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/SpaceGrotesk-Bold.ttf",
                     "weight": 400
                   }
                 ]

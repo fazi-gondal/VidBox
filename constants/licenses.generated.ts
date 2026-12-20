@@ -53,6 +53,7 @@ export const LICENSES: readonly LicenseRow[] = [
   { name: "LAME", version: "4.0", license: "LGPL-2.0-or-later, via mp3lame-sys (LGPL-3.0)", url: "https://github.com/Kaos599/VidBox/tree/main/assets/licenses" },
   { name: "libc", version: "0.2.191", license: "MIT OR Apache-2.0", url: "https://crates.io/crates/libc" },
   { name: "librqbit", version: "9.1.0", license: "Apache-2.0", url: "https://github.com/ikatson/rqbit" },
+  { name: "lucide-react-native", version: "1.94.0", license: "ISC", url: "https://github.com/lucide-icons/lucide" },
   { name: "munim-ffmpeg", version: "0.10.1", license: "Apache-2.0", url: "https://github.com/munimtechnologies/munim-ffmpeg" },
   { name: "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version: "1.9.23", license: "Apache-2.0", url: "https://github.com/JetBrains/kotlin" },
   { name: "org.jetbrains.kotlinx:kotlinx-coroutines-android", version: "1.7.3", license: "Apache-2.0", url: "https://github.com/JetBrains/kotlin" },

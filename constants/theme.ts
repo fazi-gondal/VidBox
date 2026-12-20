@@ -32,7 +32,26 @@ import { DEFAULT_FONT_STYLE, FONT_NAMES, fontFamilies, resolveFontStyle, slotAdv
  */
 
 export type ThemeMode = 'oled' | 'dim' | 'light';
-export type AccentName = 'lime' | 'cyan' | 'pink' | 'orange' | 'violet' | 'blue' | 'amber' | 'mint';
+export type AccentName = 'coral' | 'lime' | 'cyan' | 'pink' | 'orange' | 'violet' | 'blue' | 'amber' | 'mint';
+
+/** Platform pill colors from VidSaver Nocturnal Studio. */
+export const PLATFORM_PILL_COLORS: Record<string, string> = {
+  YouTube: '#EF5350',
+  TikTok: '#2BB3A8',
+  Instagram: '#E1306C',
+  Facebook: '#42A5F5',
+  'X / Twitter': '#9BA1A6',
+  'Twitter/X': '#9BA1A6',
+  Snapchat: '#F59E0B',
+  Reddit: '#FF6B35',
+  Pinterest: '#EF5350',
+  Threads: '#AB7DF6',
+  Vimeo: '#42A5F5',
+  Dailymotion: '#42A5F5',
+  Twitch: '#AB7DF6',
+  LinkedIn: '#42A5F5',
+  Bilibili: '#2BB3A8',
+};
 
 export interface ThemeColors {
   bg: string;
@@ -200,28 +219,28 @@ interface Palette {
 
 export const palettes: Record<ThemeMode, Palette> = {
   oled: {
-    bg: '#05070A', surface: '#0D1117', surfaceRaised: '#161B22',
-    border: '#1F2937', borderStrong: '#6B7280', outline: 'rgba(255, 255, 255, 0.1)',
-    text: '#F3F4F6', textMuted: '#9CA3AF', textFaint: '#7D8590',
-    download: '#00E5FF', upload: '#CCFF00', paused: '#8B949E',
-    success: '#3DDC84', warning: '#FFB020', danger: '#FF4D79', onDanger: '#05070A',
-    overlay: 'rgba(0, 0, 0, 0.85)', dark: true,
+    bg: '#111318', surface: '#1E2127', surfaceRaised: '#2A2D35',
+    border: 'rgba(255, 255, 255, 0.08)', borderStrong: 'rgba(255, 255, 255, 0.15)', outline: 'rgba(255, 255, 255, 0.1)',
+    text: '#E2E2E9', textMuted: '#9BA1A6', textFaint: '#7D8590',
+    download: '#32A097', upload: '#FF5C49', paused: '#9BA1A6',
+    success: '#4CAF50', warning: '#FF9800', danger: '#EF5350', onDanger: '#FFFFFF',
+    overlay: 'rgba(0, 0, 0, 0.72)', dark: true,
   },
   dim: {
-    bg: '#111317', surface: '#181B21', surfaceRaised: '#1F232A',
-    border: '#2A2F38', borderStrong: '#6B7380', outline: 'rgba(255, 255, 255, 0.1)',
-    text: '#ECEEF1', textMuted: '#A3AAB5', textFaint: '#7F8793',
-    download: '#00E5FF', upload: '#CCFF00', paused: '#9AA2AD',
-    success: '#3DDC84', warning: '#FFB020', danger: '#FF4D79', onDanger: '#111317',
-    overlay: 'rgba(8, 9, 11, 0.85)', dark: true,
+    bg: '#16181D', surface: '#1E2127', surfaceRaised: '#2A2D35',
+    border: 'rgba(255, 255, 255, 0.08)', borderStrong: 'rgba(255, 255, 255, 0.15)', outline: 'rgba(255, 255, 255, 0.1)',
+    text: '#E2E2E9', textMuted: '#9BA1A6', textFaint: '#7F8793',
+    download: '#71D7CD', upload: '#FF5C49', paused: '#9BA1A6',
+    success: '#4CAF50', warning: '#FF9800', danger: '#EF5350', onDanger: '#FFFFFF',
+    overlay: 'rgba(8, 9, 11, 0.72)', dark: true,
   },
   light: {
-    bg: '#F5F5F0', surface: '#FFFFFF', surfaceRaised: '#ECECE4',
-    border: '#DAD9CF', borderStrong: '#85837A', outline: 'rgba(0, 0, 0, 0.1)',
-    text: '#15171A', textMuted: '#52555C', textFaint: '#6F7178',
-    download: '#0369A1', upload: '#3F6212', paused: '#5F636B',
-    success: '#15803D', warning: '#8A5200', danger: '#C71F4B', onDanger: '#FFFFFF',
-    overlay: 'rgba(21, 23, 26, 0.55)', dark: false,
+    bg: '#F8F9FF', surface: '#FFFFFF', surfaceRaised: '#E7E8EE',
+    border: 'rgba(0, 0, 0, 0.08)', borderStrong: 'rgba(0, 0, 0, 0.16)', outline: 'rgba(0, 0, 0, 0.1)',
+    text: '#1A1C1E', textMuted: '#44474E', textFaint: '#6F7178',
+    download: '#006A62', upload: '#FF5C49', paused: '#5F636B',
+    success: '#2E7D32', warning: '#B26A00', danger: '#C62828', onDanger: '#FFFFFF',
+    overlay: 'rgba(26, 28, 30, 0.5)', dark: false,
   },
 };
 
@@ -235,6 +254,7 @@ export const palettes: Record<ThemeMode, Palette> = {
  * saturated fills; pink and cyan follow. Mint and amber are the quietest on paper (5.3 and 5.1 on the page).
  */
 export const accents: Record<AccentName, { bright: string; deep: string; deepText: string }> = {
+  coral: { bright: '#FF5C49', deep: '#FF5C49', deepText: '#E84A38' },
   lime: { bright: '#CCFF00', deep: '#4D7C0F', deepText: '#3F6212' },
   cyan: { bright: '#00E5FF', deep: '#00697A', deepText: '#00697A' },
   pink: { bright: '#F864C8', deep: '#A8137F', deepText: '#A8137F' },
@@ -246,7 +266,7 @@ export const accents: Record<AccentName, { bright: string; deep: string; deepTex
 };
 
 export const DEFAULT_MODE: ThemeMode = 'oled';
-export const DEFAULT_ACCENT: AccentName = 'lime';
+export const DEFAULT_ACCENT: AccentName = 'coral';
 
 export function isDarkMode(mode: ThemeMode): boolean {
   return palettes[mode].dark;
@@ -268,7 +288,7 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
     textMuted: p.textMuted,
     textFaint: p.textFaint,
     accent: accentFill,
-    onAccent: dark ? '#05070A' : '#FFFFFF',
+    onAccent: accent === 'coral' ? '#FFFFFF' : dark ? '#05070A' : '#FFFFFF',
     accentText: dark ? a.bright : a.deepText,
     // Cyan accent would make "downloading" indistinguishable from active/primary state.
     download: accent === 'cyan' ? (dark ? '#5AA9FF' : '#1F5FBF') : p.download,

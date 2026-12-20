@@ -734,7 +734,7 @@ export default function AddDownloadScreen() {
           // BLOCKED comes from Wi-Fi only or from the VPN rule; only the first is "waiting for Wi-Fi".
           title={settings.network.wifiOnly ? empty.addDownload.waitingForNetwork.title : 'Blocked by your network settings'}
           body={errorView.body}
-          primary={{ label: 'Open settings', onPress: () => router.push(actionRoute('openNetworkSettings') ?? '/settings/network') }}
+          primary={{ label: 'Open settings', onPress: () => router.push((actionRoute('openNetworkSettings') ?? '/settings/network') as never) }}
           secondary={{ label: 'Add anyway', onPress: () => void start(true) }}
         />
       </Screen>

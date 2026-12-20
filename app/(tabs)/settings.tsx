@@ -32,6 +32,7 @@ import { StopMaglevDialog, StopMaglevRow } from '../../components/settings/StopM
 import { SettingsSearchField, SettingsSearchResults } from '../../components/settings/SettingsSearch';
 
 const ACCENT_LABEL = {
+  coral: 'Coral',
   lime: 'Lime',
   cyan: 'Cyan',
   pink: 'Pink',

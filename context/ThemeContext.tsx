@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { useSettings } from './SettingsContext';
 import { FontStyleName, resolveFontStyle } from '../constants/fontStyles';
@@ -31,6 +31,7 @@ export interface Theme {
   radius: Radius;
   type: Type;
   touch: typeof touch;
+  toggleMode: () => void;
 }
 
 /**
@@ -48,27 +49,38 @@ const ThemeContext = createContext<Theme | null>(null);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings } = useSettings();
   const system = useColorScheme();
+  const [overrideMode, setOverrideMode] = useState<'oled' | 'light' | null>(null);
   const appearance = settings.appearance as typeof settings.appearance & ExtendedAppearance;
   const legacyTheme = appearance.theme;
   const rawMode = appearance.mode;
   const rawAccent = appearance.accent;
   const fontStyle = resolveFontStyle(appearance.fontStyle);
 
+  const resolvedMode: ThemeMode = overrideMode
+    ? overrideMode
+    : rawMode === 'system' || !rawMode
+      ? system === 'light'
+        ? 'light'
+        : DEFAULT_MODE
+      : rawMode in { oled: 1, dim: 1, light: 1 }
+        ? rawMode
+        : DEFAULT_MODE;
+
+  const toggleMode = useCallback(() => {
+    setOverrideMode((prev) => {
+      const current = prev ?? resolvedMode;
+      return current === 'light' ? 'oled' : 'light';
+    });
+  }, [resolvedMode]);
+
   const value = useMemo<Theme>(() => {
-    const mode: ThemeMode =
-      rawMode === 'system'
-        ? system === 'light'
-          ? 'light'
-          : DEFAULT_MODE
-        : rawMode && rawMode in { oled: 1, dim: 1, light: 1 }
-          ? rawMode
-          : DEFAULT_MODE;
+    const mode: ThemeMode = resolvedMode;
     const accent: AccentName = rawAccent && Object.prototype.hasOwnProperty.call(accents, rawAccent) ? rawAccent : DEFAULT_ACCENT;
     // Fonts are live tokens (constants/theme.ts). Set them before any child reads `type`; the new
     // `colors` object below makes every memoised makeStyles(colors) run again with the new fonts.
     setActiveFontStyle(fontStyle);
     // PURE_OLED keeps its true-black backdrop; TACTICAL_DARK is the standard oled palette.
-    const pureBlack = !rawMode && legacyTheme === 'PURE_OLED';
+    const pureBlack = !overrideMode && !rawMode && legacyTheme === 'PURE_OLED';
     return {
       colors: buildColors(mode, accent, pureBlack),
       mode,
@@ -79,8 +91,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       radius,
       type,
       touch,
+      toggleMode,
     };
-  }, [rawMode, rawAccent, legacyTheme, system, fontStyle]);
+  }, [resolvedMode, overrideMode, rawMode, rawAccent, legacyTheme, fontStyle, toggleMode]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

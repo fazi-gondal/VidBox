@@ -910,7 +910,9 @@ export const tabsCopy = {
   alwaysShown: 'Always shown',
   assistantNote: 'Turn the Assistant on in Settings to add its tab here.',
   names: {
-    index: 'Transfers',
+    index: 'Home',
+    downloads: 'Downloads',
+    convert: 'Convert',
     search: 'Search',
     feeds: 'Feeds',
     assistant: 'Assistant',
